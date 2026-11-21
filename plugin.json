@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/SteamClientHomebrew/Millennium/main/src/sys/plugin-schema.json",
+  "name": "achievement-insights",
+  "common_name": "Achievement Insights",
+  "description": "SteamHunters achievement data in Steam",
+  "version": "0.0.1",
+  "backendType": "lua"
+}

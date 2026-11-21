@@ -1,0 +1,21 @@
+{
+  "name": "achievement-insights",
+  "version": "0.0.1",
+  "description": "SteamHunters achievement data in Steam (Millennium plugin)",
+  "type": "module",
+  "main": "./frontend/index.tsx",
+  "license": "MIT",
+  "scripts": {
+    "dev": "millennium-ttc --build dev",
+    "build": "millennium-ttc --build prod"
+  },
+  "dependencies": {
+    "@steambrew/client": "^5.5.3",
+    "@steambrew/ttc": "^2.7.3",
+    "@steambrew/webkit": "5.8.4"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "typescript": "^5.0.0"
+  }
+}
