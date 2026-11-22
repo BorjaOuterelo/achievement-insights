@@ -1,0 +1,70 @@
+import React from 'react';
+import { ReactRoot, classModuleFinder, getLibraryPath, libraryAppIdFromPath, mountReact } from './steam';
+import { injectStyles, observeThrottled } from '../utils/dom';
+
+export const statClasses = classModuleFinder(
+  'GameStat',
+  'GameStatsSection',
+  'GameStatIcon',
+  'GameStatRight',
+  'PlayBarLabel',
+  'PlayBarDetailLabel',
+  'PlaytimeIcon',
+  'LastPlayed',
+  'LastPlayedInfo',
+);
+export type StatClasses = NonNullable<ReturnType<typeof statClasses>>;
+
+const STYLE_ID = 'ach-insights-stat-styles';
+const CSS = `
+.ach-insights-icon { display: flex; align-items: center; justify-content: center; }
+.ach-insights-icon svg { width: 24px; height: 24px; }
+`;
+
+interface Mounted {
+  host: HTMLElement;
+  root: ReactRoot;
+  appId: number;
+}
+
+export function initStatMount(doc: Document, enabled: () => boolean, order: number, render: (appId: number, classes: StatClasses) => React.ReactNode): () => void {
+  const mounts = new Map<Element, Mounted>();
+
+  const unmount = (section: Element) => {
+    const mounted = mounts.get(section);
+    if (!mounted) return;
+    mounted.root.unmount();
+    mounted.host.remove();
+    mounts.delete(section);
+  };
+  const unmountAll = () => {
+    for (const section of Array.from(mounts.keys())) unmount(section);
+  };
+
+  const scan = () => {
+    const appId = enabled() ? libraryAppIdFromPath(getLibraryPath()) : null;
+    const classes = statClasses();
+    if (!appId || !classes) {
+      unmountAll();
+      return;
+    }
+    injectStyles(doc, STYLE_ID, CSS);
+    const sections = new Set<Element>(Array.from(doc.querySelectorAll('.' + classes.GameStatsSection)));
+    for (const [section, mounted] of Array.from(mounts)) {
+      if (!sections.has(section) || !section.contains(mounted.host) || mounted.appId !== appId) unmount(section);
+    }
+    for (const section of sections) {
+      if (mounts.has(section)) continue;
+      const host = doc.createElement('div');
+      host.style.display = 'contents';
+      section.appendChild(host);
+      mounts.set(section, { host, root: mountReact(host, render(appId, classes)), appId });
+    }
+  };
+
+  const stopObserver = observeThrottled(doc, scan, 200);
+  return () => {
+    stopObserver();
+    unmountAll();
+  };
+}

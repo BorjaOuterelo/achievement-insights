@@ -1,11 +1,53 @@
-import { IconsModule, definePlugin } from '@steambrew/client';
+import { IconsModule, Millennium, definePlugin } from '@steambrew/client';
+import { initBadge } from './features/badge';
+import { PopupContext } from './lib/steam';
 import { log } from './utils';
 
+const FEATURES = [
+  ['badge', initBadge],
+] as const;
+
+const teardowns = new Map<Document, Array<() => void>>();
+
+function attach(ctx: PopupContext) {
+  const doc = ctx.m_popup?.document;
+  // only the main window, not friends/chat popups etc
+  if (!ctx.m_strName?.startsWith('SP Desktop_') || !doc?.body || teardowns.has(doc)) return;
+
+  log('attaching to', ctx.m_strName);
+  const stops = [];
+  for (const [name, init] of FEATURES) {
+    try {
+      stops.push(init(doc));
+    } catch (e) {
+      log(name, 'failed', e);
+    }
+  }
+  teardowns.set(doc, stops);
+}
+
+function detachAll() {
+  for (const stops of teardowns.values())
+    for (const stop of stops) {
+      try { stop(); } catch (e) { log(e); }
+    }
+  teardowns.clear();
+}
+
 export default definePlugin(() => {
-  log('loaded');
+  Millennium.AddWindowCreateHook?.((ctx) => attach(ctx as PopupContext));
+  // plugin can load after the window already exists
+  try {
+    const win = window.g_PopupManager?.GetExistingPopup?.('SP Desktop_uid0');
+    if (win) attach(win);
+  } catch (e) {
+    log(e);
+  }
+
   return {
     title: 'Achievement Insights',
     icon: <IconsModule.Settings />,
-    content: <div style={{ padding: 16 }}>Nothing here yet</div>,
+    content: <div style={{ padding: 16 }}>No settings yet</div>,
+    onDismount: detachAll,
   };
 });

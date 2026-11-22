@@ -1,4 +1,5 @@
 import React from 'react';
+import { findClassModule } from '@steambrew/client';
 
 export interface ReactRoot {
   render(node: React.ReactNode): void;
@@ -32,4 +33,14 @@ export function mountReact(host: Element, node: React.ReactNode): ReactRoot {
   const root = reactDom.createRoot(host);
   root.render(node);
   return root;
+}
+
+export function classModuleFinder<K extends string>(...keys: K[]): () => Record<K, string> | null {
+  let found: Record<K, string> | null = null;
+  return () => {
+    if (found) return found;
+    const module = findClassModule((m: Record<string, unknown>) => keys.every((k) => typeof m[k] === 'string'));
+    found = (module as Record<K, string> | undefined) ?? null;
+    return found;
+  };
 }
