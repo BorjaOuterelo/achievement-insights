@@ -37,7 +37,7 @@ local function fetch(key, url)
     local hit = cached(key)
     if hit then return hit end
 
-    local ok, response = pcall(http.get, url, { timeout = 8, headers = HEADERS })
+    local ok, response = pcall(http.get, url, { timeout = 15, headers = HEADERS })
     if not ok or not response then
         logger:error("request failed for " .. url .. ": " .. tostring(response))
         return ERROR_BODY

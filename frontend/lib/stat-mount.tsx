@@ -27,6 +27,7 @@ interface Mounted {
   appId: number;
 }
 
+// `order` keeps several of our stats in a stable order when more than one is mounted
 export function initStatMount(doc: Document, enabled: () => boolean, order: number, render: (appId: number, classes: StatClasses) => React.ReactNode): () => void {
   const mounts = new Map<Element, Mounted>();
 
@@ -57,7 +58,9 @@ export function initStatMount(doc: Document, enabled: () => boolean, order: numb
       if (mounts.has(section)) continue;
       const host = doc.createElement('div');
       host.style.display = 'contents';
-      section.appendChild(host);
+      host.dataset.achInsightsOrder = String(order);
+      const after = Array.from(section.children).find((el) => Number((el as HTMLElement).dataset?.achInsightsOrder) > order);
+      section.insertBefore(host, after ?? null);
       mounts.set(section, { host, root: mountReact(host, render(appId, classes)), appId });
     }
   };
