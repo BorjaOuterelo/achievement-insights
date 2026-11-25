@@ -70,7 +70,7 @@ function cachedApp(appId: number): AppResult | undefined {
 async function fetchApp(appId: number): Promise<AppResult | null> {
   try {
     const raw = JSON.parse(await backendGetApp({ appId: String(appId) }));
-    if (raw?.error) return null;
+    if (raw?.error || raw?.rateLimited) return null;
     const value = parseApp(raw);
     memory.set(appId, value);
     writeJson(key(appId), { ts: Date.now(), data: value });
