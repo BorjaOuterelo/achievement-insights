@@ -8,6 +8,7 @@ const backendGetApp = callable<[{ appId: string }], string>('insights_get_app');
 const KEY_PREFIX = 'ach-insights:';
 const WEEK = 7 * 24 * 3600 * 1000; // their numbers barely move, no point refetching more often
 const RETRY_AFTER_MS = 10 * 60 * 1000;
+const MIN_GAP_MS = 1000; // max 1 req/s, newest first
 
 // times are minutes
 export interface SteamHuntersApp {
@@ -23,6 +24,7 @@ export interface SteamHuntersApp {
 }
 export type AppResult = SteamHuntersApp | { found: false };
 
+type Kind = 'app';
 interface Stored<T> { ts: number; data: T }
 type Listener = (appId: number) => void;
 
@@ -49,57 +51,133 @@ export function formatMinutes(minutes: number): string {
   return `${Math.round(minutes / 60)}h`;
 }
 
-const memory = new Map<number, AppResult>();
-const failedAt = new Map<number, number>();
-const pending = new Map<number, Promise<AppResult | null>>();
-const key = (appId: number) => `${KEY_PREFIX}app:${appId}`;
-
-function cachedApp(appId: number): AppResult | undefined {
-  const hit = memory.get(appId);
-  if (hit !== undefined) return hit;
-  const stored = readJson<Stored<AppResult>>(key(appId));
-  if (!stored || typeof stored.ts !== 'number') return undefined;
-  if (Date.now() - stored.ts > WEEK) {
-    removeKey(key(appId));
-    return undefined;
-  }
-  memory.set(appId, stored.data);
-  return stored.data;
+interface Job {
+  run: () => Promise<'done' | 'limited'>;
+  id: string;
 }
 
-async function fetchApp(appId: number): Promise<AppResult | null> {
-  try {
-    const raw = JSON.parse(await backendGetApp({ appId: String(appId) }));
-    if (raw?.error || raw?.rateLimited) return null;
-    const value = parseApp(raw);
-    memory.set(appId, value);
-    writeJson(key(appId), { ts: Date.now(), data: value });
-    return value;
-  } catch (e) {
-    log('app', appId, e);
-    return null;
-  }
-}
+// every request to steamhunters goes through here
+const scheduler = (() => {
+  const queue: Job[] = [];
+  let busy = false;
+  let pausedUntil = 0;
+  let timer: ReturnType<typeof setTimeout> | null = null;
 
-function requestApp(appId: number): Promise<AppResult | null> {
-  if (!isSteamApp(appId)) return Promise.resolve(null);
-  const hit = cachedApp(appId);
-  if (hit !== undefined) return Promise.resolve(hit);
-  if (Date.now() - (failedAt.get(appId) ?? -Infinity) < RETRY_AFTER_MS) return Promise.resolve(null);
-  let p = pending.get(appId);
-  if (!p) {
-    p = fetchApp(appId).then((value) => {
-      pending.delete(appId);
-      if (value === null) failedAt.set(appId, Date.now());
-      notify(appId);
+  const schedule = (ms: number) => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      void next();
+    }, ms);
+  };
+
+  async function next(): Promise<void> {
+    if (busy || !queue.length) return;
+    const wait = pausedUntil - Date.now();
+    if (wait > 0) return schedule(wait);
+    const job = queue.shift()!;
+    busy = true;
+    let outcome = 'done';
+    try {
+      outcome = await job.run();
+    } catch (e) {
+      log(e);
+    }
+    busy = false;
+    if (outcome === 'limited') queue.unshift(job);
+    schedule(Math.max(pausedUntil - Date.now(), MIN_GAP_MS));
+  }
+
+  return {
+    add(job: Job) {
+      queue.unshift(job);
+      if (!busy && !timer) void next();
+    },
+    // reopened the same game while it was still queued
+    promote(id: string) {
+      const i = queue.findIndex((j) => j.id === id);
+      if (i > 0) queue.unshift(...queue.splice(i, 1));
+    },
+    pause(seconds: number) {
+      pausedUntil = Math.max(pausedUntil, Date.now() + seconds * 1000);
+      log('rate limited, waiting', seconds);
+    },
+  };
+})();
+
+function createStore<T>(kind: Kind, backend: (args: { appId: string }) => Promise<string>, parse: (raw: unknown) => T, ttl: (v: T) => number) {
+  const memory = new Map<number, T>();
+  const failedAt = new Map<number, number>();
+  const pending = new Map<number, Promise<T | null>>();
+
+  const key = (appId: number) => `${KEY_PREFIX}${kind}:${appId}`;
+
+  function cachedValue(appId: number): T | undefined {
+    const hit = memory.get(appId);
+    if (hit !== undefined) return hit;
+    const stored = readJson<Stored<T>>(key(appId));
+    if (!stored || typeof stored.ts !== 'number') return undefined;
+    if (Date.now() - stored.ts > ttl(stored.data)) {
+      removeKey(key(appId));
+      return undefined;
+    }
+    memory.set(appId, stored.data);
+    return stored.data;
+  }
+
+  async function fetchOne(appId: number): Promise<T | null | 'limited'> {
+    try {
+      const body = await backend({ appId: String(appId) });
+      const raw: unknown = JSON.parse(body);
+      if (raw && typeof raw === 'object') {
+        const r = raw as any;
+        if (r.rateLimited) {
+          scheduler.pause(typeof r.retryIn === 'number' ? r.retryIn : 60);
+          return 'limited';
+        }
+        if (r.error) return null;
+      }
+      const value = parse(raw);
+      memory.set(appId, value);
+      writeJson(key(appId), { ts: Date.now(), data: value });
       return value;
-    });
-    pending.set(appId, p);
+    } catch (e) {
+      log(kind, appId, e);
+      return null;
+    }
   }
-  return p;
-}
 
-export const apps = { cached: cachedApp, request: requestApp };
+  function request(appId: number): Promise<T | null> {
+    if (!isSteamApp(appId)) return Promise.resolve(null);
+    const hit = cachedValue(appId);
+    if (hit !== undefined) return Promise.resolve(hit);
+    if (Date.now() - (failedAt.get(appId) ?? -Infinity) < RETRY_AFTER_MS) return Promise.resolve(null);
+    const id = `${kind}:${appId}`;
+    const existing = pending.get(appId);
+    if (existing) {
+      scheduler.promote(id);
+      return existing;
+    }
+    const promise = new Promise<T | null>((resolve) => {
+      scheduler.add({
+        id,
+        run: async () => {
+          const value = await fetchOne(appId);
+          if (value === 'limited') return 'limited';
+          if (value === null) failedAt.set(appId, Date.now());
+          pending.delete(appId);
+          resolve(value);
+          notify(appId);
+          return 'done';
+        },
+      });
+    });
+    pending.set(appId, promise);
+    return promise;
+  }
+
+  return { cached: cachedValue, request };
+}
 
 const listeners = new Set<Listener>();
 function notify(appId: number) {
@@ -108,7 +186,10 @@ function notify(appId: number) {
   }
 }
 
+export const apps = createStore<AppResult>('app', backendGetApp, parseApp, () => WEEK);
+
 export function onDataUpdate(fn: Listener) {
   listeners.add(fn);
   return () => void listeners.delete(fn);
 }
+
