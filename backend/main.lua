@@ -86,6 +86,12 @@ function insights_get_app(appId)
     return fetch("app:" .. appId, "https://steamhunters.com/api/apps/" .. appId)
 end
 
+function insights_get_achievements(appId)
+    appId = valid_app_id(appId)
+    if not appId then return ERROR_BODY end
+    return fetch("ach:" .. appId, "https://steamhunters.com/api/apps/" .. appId .. "/achievements")
+end
+
 local function on_load()
     logger:info("loaded")
     millennium.ready()

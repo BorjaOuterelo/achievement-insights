@@ -1,9 +1,13 @@
 import { callable } from '@steambrew/client';
+import type { Obtainability } from '../../shared/achievement-chips';
 import { isSteamApp } from '../lib/steam';
 import { log } from '../utils';
 import { readJson, removeKey, writeJson } from '../utils/storage';
 
 const backendGetApp = callable<[{ appId: string }], string>('insights_get_app');
+const backendGetAchievements = callable<[{ appId: string }], string>('insights_get_achievements');
+
+export { Obtainability, TAG_MISSABLE, TAG_NAMES } from '../../shared/achievement-chips';
 
 const KEY_PREFIX = 'ach-insights:';
 const WEEK = 7 * 24 * 3600 * 1000; // their numbers barely move, no point refetching more often
@@ -24,7 +28,17 @@ export interface SteamHuntersApp {
 }
 export type AppResult = SteamHuntersApp | { found: false };
 
-type Kind = 'app';
+export interface SteamHuntersAchievement {
+  apiName: string;
+  name: string;
+  description: string;
+  points: number;
+  steamPercentage: number;
+  obtainability: Obtainability;
+  tagIds: number[];
+}
+
+type Kind = 'app' | 'ach';
 interface Stored<T> { ts: number; data: T }
 type Listener = (appId: number) => void;
 
@@ -49,6 +63,21 @@ function parseApp(r: any): AppResult {
 export function formatMinutes(minutes: number): string {
   if (minutes < 60) return `${Math.round(minutes)}m`;
   return `${Math.round(minutes / 60)}h`;
+}
+
+function parseAchievements(raw: any): SteamHuntersAchievement[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((a) => typeof a?.apiName === 'string')
+    .map((a) => ({
+      apiName: a.apiName,
+      name: String(a.name ?? ''),
+      description: String(a.description ?? ''),
+      points: num(a.points),
+      steamPercentage: num(a.steamPercentage),
+      obtainability: num(a.obtainability),
+      tagIds: Array.isArray(a.tagIds) ? a.tagIds.filter((t: unknown) => typeof t === 'number') : [],
+    }));
 }
 
 interface Job {
@@ -187,6 +216,7 @@ function notify(appId: number) {
 }
 
 export const apps = createStore<AppResult>('app', backendGetApp, parseApp, () => WEEK);
+export const achievements = createStore<SteamHuntersAchievement[]>('ach', backendGetAchievements, parseAchievements, () => WEEK);
 
 export function onDataUpdate(fn: Listener) {
   listeners.add(fn);
