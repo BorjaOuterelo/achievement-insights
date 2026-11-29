@@ -1,0 +1,65 @@
+import React from 'react';
+import { DialogButton, Dropdown, Field, ToggleField } from '@steambrew/client';
+import { useSettings } from '../../../stores/settings';
+import { clearDataCache } from '../../../stores/steamhunters';
+import { Settings, setSetting } from '../../../stores/settings';
+
+function ClearCacheButton() {
+  const [label, setLabel] = React.useState('Clear');
+  const clear = async () => {
+    setLabel('Clearing...');
+    await clearDataCache();
+    setLabel('Cleared');
+    setTimeout(() => setLabel('Clear'), 2000);
+  };
+  return (
+    <DialogButton onClick={clear} disabled={label !== 'Clear'} style={{ padding: '0 16px' }}>
+      {label}
+    </DialogButton>
+  );
+}
+
+type BoolKey = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
+
+function Toggle({ k, label, description, disabled, indent }: { k: BoolKey; label: string; description?: string; disabled?: boolean; indent?: boolean }) {
+  const s = useSettings();
+  return (
+    <div style={indent ? { paddingLeft: 24 } : undefined}>
+      <ToggleField label={label} description={description} checked={s[k]} disabled={disabled} onChange={(v) => setSetting(k, v)} />
+    </div>
+  );
+}
+
+function Section({ title, description }: { title: string; description?: string }) {
+  return <Field label={<span style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontSize: 12, opacity: 0.7 }}>{title}</span>} description={description} bottomSeparator="none" focusable={false} />;
+}
+
+export function SettingsPanel() {
+  const s = useSettings();
+  return (
+    <>
+      <Section title="Game page" />
+      <Toggle k="badge" label="Achievement Insights tile" description="Shown next to play time" />
+      <Toggle k="tileTime" label="Time to 100%" disabled={!s.badge} indent />
+      <div style={{ paddingLeft: 24 }}>
+        <Field label="Which time" disabled={!s.badge || !s.tileTime}>
+          <Dropdown
+            disabled={!s.badge || !s.tileTime}
+            rgOptions={[
+              { label: 'Median', data: 'median' },
+              { label: 'Fastest', data: 'fastest' },
+            ]}
+            selectedOption={s.timeMode}
+            onChange={(o: { data: 'median' | 'fastest' }) => setSetting('timeMode', o.data)}
+          />
+        </Field>
+      </div>
+      <Toggle k="tilePoints" label="Points" disabled={!s.badge} indent />
+      <Toggle k="tileWarnings" label="Missable and unobtainable warnings" disabled={!s.badge} indent />
+
+      <Field label="Cached data" description="Each game is fetched at most once a week" bottomSeparator="none">
+        <ClearCacheButton />
+      </Field>
+    </>
+  );
+}

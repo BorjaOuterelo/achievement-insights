@@ -1,5 +1,6 @@
 import React from 'react';
 import { ReactRoot, classModuleFinder, getLibraryPath, libraryAppIdFromPath, mountReact } from './steam';
+import { subscribeSettings } from '../stores/settings';
 import { injectStyles, observeThrottled } from '../utils/dom';
 
 export const statClasses = classModuleFinder(
@@ -65,9 +66,11 @@ export function initStatMount(doc: Document, enabled: () => boolean, order: numb
     }
   };
 
+  const stopSettings = subscribeSettings(scan);
   const stopObserver = observeThrottled(doc, scan, 200);
   return () => {
     stopObserver();
+    stopSettings();
     unmountAll();
   };
 }

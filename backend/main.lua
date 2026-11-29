@@ -92,6 +92,11 @@ function insights_get_achievements(appId)
     return fetch("ach:" .. appId, "https://steamhunters.com/api/apps/" .. appId .. "/achievements")
 end
 
+function insights_clear_cache()
+    cache = {}
+    return "ok"
+end
+
 local function on_load()
     logger:info("loaded")
     millennium.ready()

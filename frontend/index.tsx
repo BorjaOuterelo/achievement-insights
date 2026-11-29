@@ -1,5 +1,6 @@
 import { IconsModule, Millennium, definePlugin } from '@steambrew/client';
 import { initBadge } from './features/badge';
+import { SettingsPanel } from './features/settings/components/settings-panel';
 import { PopupContext } from './lib/steam';
 import { log } from './utils';
 
@@ -47,7 +48,7 @@ export default definePlugin(() => {
   return {
     title: 'Achievement Insights',
     icon: <IconsModule.Settings />,
-    content: <div style={{ padding: 16 }}>No settings yet</div>,
+    content: <SettingsPanel />,
     onDismount: detachAll,
   };
 });

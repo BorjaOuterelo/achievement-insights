@@ -6,6 +6,7 @@ import { readJson, removeKey, writeJson } from '../utils/storage';
 
 const backendGetApp = callable<[{ appId: string }], string>('insights_get_app');
 const backendGetAchievements = callable<[{ appId: string }], string>('insights_get_achievements');
+const backendClearCache = callable<[], string>('insights_clear_cache');
 
 export { Obtainability, TAG_MISSABLE, TAG_NAMES } from '../../shared/achievement-chips';
 
@@ -205,7 +206,15 @@ function createStore<T>(kind: Kind, backend: (args: { appId: string }) => Promis
     return promise;
   }
 
-  return { cached: cachedValue, request };
+  function clear(): void {
+    memory.clear();
+    failedAt.clear();
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(`${KEY_PREFIX}${kind}:`))
+      .forEach(removeKey);
+  }
+
+  return { cached: cachedValue, request, clear };
 }
 
 const listeners = new Set<Listener>();
@@ -221,5 +230,11 @@ export const achievements = createStore<SteamHuntersAchievement[]>('ach', backen
 export function onDataUpdate(fn: Listener) {
   listeners.add(fn);
   return () => void listeners.delete(fn);
+}
+
+export async function clearDataCache() {
+  apps.clear();
+  achievements.clear();
+  await backendClearCache().catch(log);
 }
 
