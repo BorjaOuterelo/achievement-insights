@@ -9,11 +9,12 @@ const backendGetAchievements = callable<[{ appId: string }], string>('insights_g
 const backendClearCache = callable<[], string>('insights_clear_cache');
 
 export { Obtainability, TAG_MISSABLE, TAG_NAMES } from '../../shared/achievement-chips';
+export { formatMinutes } from '../../shared/insights-box';
 
 const KEY_PREFIX = 'ach-insights:';
 const WEEK = 7 * 24 * 3600 * 1000; // their numbers barely move, no point refetching more often
 const RETRY_AFTER_MS = 10 * 60 * 1000;
-const MIN_GAP_MS = 1000; // max 1 req/s, newest first
+const SPACING_MS = 1000; // max 1 req/s, newest first
 
 // times are minutes
 export interface SteamHuntersApp {
@@ -59,11 +60,6 @@ function parseApp(r: any): AppResult {
     playersStarted: num(r.playersStartedCount),
     playersPerfected: num(r.playersPerfectedCount),
   };
-}
-
-export function formatMinutes(minutes: number): string {
-  if (minutes < 60) return `${Math.round(minutes)}m`;
-  return `${Math.round(minutes / 60)}h`;
 }
 
 function parseAchievements(raw: any): SteamHuntersAchievement[] {
@@ -115,7 +111,7 @@ const scheduler = (() => {
     }
     busy = false;
     if (outcome === 'limited') queue.unshift(job);
-    schedule(Math.max(pausedUntil - Date.now(), MIN_GAP_MS));
+    schedule(Math.max(pausedUntil - Date.now(), SPACING_MS));
   }
 
   return {

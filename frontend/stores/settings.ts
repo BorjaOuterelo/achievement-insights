@@ -7,6 +7,7 @@ export interface Settings {
   timeMode: 'median' | 'fastest';
   tilePoints: boolean;
   tileWarnings: boolean;
+  libraryBox: boolean;
 }
 
 type Listener = (settings: Settings) => void;
@@ -18,6 +19,7 @@ export const DEFAULTS: Settings = {
   timeMode: 'median',
   tilePoints: true,
   tileWarnings: true,
+  libraryBox: true,
 };
 const listeners = new Set<Listener>();
 let current: Settings | null = null;

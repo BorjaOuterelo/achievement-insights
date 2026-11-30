@@ -56,6 +56,7 @@ export function SettingsPanel() {
       </div>
       <Toggle k="tilePoints" label="Points" disabled={!s.badge} indent />
       <Toggle k="tileWarnings" label="Missable and unobtainable warnings" disabled={!s.badge} indent />
+      <Toggle k="libraryBox" label="Achievement Insights box" description="Above Steam's achievements, on the right of the game page" />
 
       <Field label="Cached data" description="Each game is fetched at most once a week" bottomSeparator="none">
         <ClearCacheButton />
