@@ -109,7 +109,7 @@ export function initLibraryBox(doc: Document): () => void {
     injectStyles(doc, STYLE_ID, CSS);
     const host = doc.createElement('div');
     host.className = cn(c.SeekTarget, HOST_CLASS);
-    column.appendChild(host);
+    column.insertBefore(host, column.firstChild);
     mounted = { host, root: mountReact(host, <LibraryBox appId={appId} />), appId, column };
   };
 
