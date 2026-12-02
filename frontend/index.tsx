@@ -1,5 +1,6 @@
 import { IconsModule, Millennium, definePlugin } from '@steambrew/client';
 import { initBadge } from './features/badge';
+import { initLibraryFilter } from './features/library-filter';
 import { initLibraryBox } from './features/library-box';
 import { SettingsPanel } from './features/settings/components/settings-panel';
 import { PopupContext } from './lib/steam';
@@ -7,6 +8,7 @@ import { log } from './utils';
 
 const FEATURES = [
   ['badge', initBadge],
+  ['libraryFilter', initLibraryFilter],
   ['libraryBox', initLibraryBox],
 ] as const;
 

@@ -8,6 +8,8 @@ export interface Settings {
   tilePoints: boolean;
   tileWarnings: boolean;
   libraryBox: boolean;
+
+  libraryFilter: boolean;
 }
 
 type Listener = (settings: Settings) => void;
@@ -20,6 +22,7 @@ export const DEFAULTS: Settings = {
   tilePoints: true,
   tileWarnings: true,
   libraryBox: true,
+  libraryFilter: true,
 };
 const listeners = new Set<Listener>();
 let current: Settings | null = null;
