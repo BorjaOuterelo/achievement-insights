@@ -10,6 +10,7 @@ export const POSSIBLE_GROUP = 11;
 const OUR_GROUPS = [TIME_GROUP, POSSIBLE_GROUP];
 
 // max is exclusive, in minutes. option value is index+1
+// FIXME: options are positional, reordering these breaks saved dynamic collections
 export const TIME_BUCKETS = [
   { label: 'Under 10h', max: 10 * 60 },
   { label: '10–40h', max: 40 * 60 },
@@ -117,6 +118,8 @@ function patchStorageFormat(instance: object): void {
   }
 }
 
+// never unpatch: protondb badges wraps the same methods and we'd break theirs.
+// when disabled the wrapper just passes through
 export function installFilterPatch(): boolean {
   active = true;
   if (installed) return true;
