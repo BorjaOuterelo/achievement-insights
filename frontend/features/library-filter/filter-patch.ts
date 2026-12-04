@@ -12,9 +12,10 @@ const OUR_GROUPS = [TIME_GROUP, POSSIBLE_GROUP];
 // max is exclusive, in minutes. option value is index+1
 // FIXME: options are positional, reordering these breaks saved dynamic collections
 export const TIME_BUCKETS = [
-  { label: 'Under 10h', max: 10 * 60 },
-  { label: '10–40h', max: 40 * 60 },
-  { label: '40h+', max: Infinity },
+  { label: 'Under 5h', max: 5 * 60 },
+  { label: '5–20h', max: 20 * 60 },
+  { label: '20–50h', max: 50 * 60 },
+  { label: '50h+', max: Infinity },
 ] as const;
 export const POSSIBLE_OPTION = 1;
 
