@@ -7,10 +7,12 @@ export interface Settings {
   timeMode: 'median' | 'fastest';
   tilePoints: boolean;
   tileWarnings: boolean;
+  tileProgress: boolean;
   libraryBox: boolean;
 
   sidebarProgress: boolean;
   sidebarPercent: boolean;
+  sidebarHalf: boolean;
   libraryFilter: boolean;
 }
 
@@ -23,9 +25,11 @@ export const DEFAULTS: Settings = {
   timeMode: 'median',
   tilePoints: true,
   tileWarnings: true,
+  tileProgress: true,
   libraryBox: true,
   sidebarProgress: true,
   sidebarPercent: true,
+  sidebarHalf: true,
   libraryFilter: true,
 };
 const listeners = new Set<Listener>();
