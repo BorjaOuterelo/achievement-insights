@@ -59,6 +59,8 @@ export function SettingsPanel() {
       <Toggle k="libraryBox" label="Achievement Insights box" description="Above Steam's achievements, on the right of the game page" />
 
       <Section title="Library list" />
+      <Toggle k="sidebarProgress" label="Achievement badge" description="Steam's achievement badge next to each game you have started" />
+      <Toggle k="sidebarPercent" label="Percentage" disabled={!s.sidebarProgress} indent />
       <Toggle k="libraryFilter" label="Time to 100% filter" description="In Library Filters and dynamic collections (games whose page you have opened)" />
 
       <Field label="Cached data" description="Each game is fetched at most once a week" bottomSeparator="none">

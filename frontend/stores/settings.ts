@@ -9,6 +9,8 @@ export interface Settings {
   tileWarnings: boolean;
   libraryBox: boolean;
 
+  sidebarProgress: boolean;
+  sidebarPercent: boolean;
   libraryFilter: boolean;
 }
 
@@ -22,6 +24,8 @@ export const DEFAULTS: Settings = {
   tilePoints: true,
   tileWarnings: true,
   libraryBox: true,
+  sidebarProgress: true,
+  sidebarPercent: true,
   libraryFilter: true,
 };
 const listeners = new Set<Listener>();
