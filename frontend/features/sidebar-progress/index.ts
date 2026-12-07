@@ -49,7 +49,7 @@ function label(appId: number): { text: string; done: boolean; half: boolean } | 
   if (!p || p.total === 0 || p.unlocked === 0) return null;
   const s = getSettings();
   if (p.allUnlocked) return { text: '', done: true, half: false };
-  return { text: s.sidebarPercent ? `${Math.round(p.percentage)}%` : '', done: false, half: s.sidebarHalf && p.setsTotal > 1 && p.setsCompleted > 0 };
+  return { text: s.sidebarPercent ? `${Math.floor(p.percentage)}%` : '', done: false, half: s.sidebarHalf && p.setsTotal > 1 && p.setsCompleted > 0 };
 }
 
 function decorate(row: HTMLElement, force: boolean): void {
