@@ -1,6 +1,6 @@
-// store page box
+// store page box + community achievement chips
 import { callable } from '@steambrew/webkit';
-import { Obtainability, TAG_MISSABLE } from '../shared/achievement-chips';
+import { CHIPS_CSS, Obtainability, TAG_MISSABLE, enrichTitles } from '../shared/achievement-chips';
 import { BOX_LINK_TEXT, BOX_TITLE, boxCss, boxNotes, boxRows, steamHuntersUrl } from '../shared/insights-box';
 
 const getApp = callable<[{ appId: string }], string>('insights_get_app');
@@ -16,7 +16,9 @@ interface ApiAchievement {
 
 const STYLE_ID = 'ach-insights-web-styles';
 const BOX_ID = 'ach-insights-store-box';
+const TITLE_ATTR = 'data-ach-insights-title';
 const CSS = `
+${CHIPS_CSS}
 #${BOX_ID} .ach-insights-box-footer { margin-top: 8px; text-align: right; }
 ${boxCss('#' + BOX_ID)}
 `;
@@ -96,7 +98,30 @@ async function storePage(appId: string): Promise<void> {
   if (app?.achievementCount) renderStore(box, appId, app, await fetchAchievements(appId));
 }
 
+async function achievementsPage(appId: string, show: { points: boolean; tags: boolean }): Promise<void> {
+  const list = await fetchAchievements(appId);
+  if (!list.length) return;
+  injectStyles();
+  // page re-renders the list on scroll/filter
+  let queued = false;
+  const run = () => {
+    queued = false;
+    enrichTitles(document.body, list, TITLE_ATTR, 'head, script, style, nav, header', show);
+  };
+  run();
+  new MutationObserver(() => {
+    if (!queued) {
+      queued = true;
+      setTimeout(run, 200);
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+
 export default async function WebkitMain() {
-  const store = location.href.match(/^https:\/\/store\.steampowered\.com\/app\/(\d+)/);
+  const url = location.href;
+  const store = url.match(/^https:\/\/store\.steampowered\.com\/app\/(\d+)/);
+  const community = url.match(/^https:\/\/steamcommunity\.com\/(?:(?:id|profiles)\/[^/]+\/achievements|stats)\/(\d+)/);
+  if (!store && !(community && /achievements/.test(url))) return;
   if (store) return storePage(store[1]);
+  if (community) return achievementsPage(community[1], { points: true, tags: true });
 }
