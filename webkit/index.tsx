@@ -23,6 +23,8 @@ ${CHIPS_CSS}
 ${boxCss('#' + BOX_ID)}
 `;
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 function injectStyles(): void {
   if (document.getElementById(STYLE_ID)) return;
   const style = document.createElement('style');
@@ -89,6 +91,8 @@ function renderStore(box: HTMLElement, appId: string, app: any, list: ApiAchieve
 }
 
 async function storePage(appId: string): Promise<void> {
+  // rightcol isn't always there yet, wait up to 5s
+  for (let i = 0; i < 20 && !document.querySelector('div.rightcol.game_meta_data'); i++) await sleep(250);
   const box = storeBox();
   if (!box) return;
   injectStyles();
