@@ -35,7 +35,9 @@ export const CHIPS_CSS = `
 .${CHIPS_CLASS} .ach-insights-bad { color: ${PALETTE.bad}; }
 `;
 
-export const normalizeTitle = (s: string): string => s.trim().toLowerCase();
+// so a unicode ellipsis matches three dots, punctuation differences etc.
+// TODO: only works if steam is in english, steamhunters titles are english only
+export const normalizeTitle = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 export interface ChipOptions {
   points: boolean;

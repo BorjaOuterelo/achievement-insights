@@ -14,6 +14,10 @@ export interface Settings {
   sidebarPercent: boolean;
   sidebarHalf: boolean;
   libraryFilter: boolean;
+
+  achievementRows: boolean;
+  chipPoints: boolean;
+  chipTags: boolean;
 }
 
 type Listener = (settings: Settings) => void;
@@ -31,6 +35,9 @@ export const DEFAULTS: Settings = {
   sidebarPercent: true,
   sidebarHalf: true,
   libraryFilter: true,
+  achievementRows: true,
+  chipPoints: true,
+  chipTags: true,
 };
 const listeners = new Set<Listener>();
 let current: Settings | null = null;

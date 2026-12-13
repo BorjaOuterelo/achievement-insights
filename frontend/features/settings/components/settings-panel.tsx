@@ -65,6 +65,11 @@ export function SettingsPanel() {
       <Toggle k="sidebarHalf" label="Half-colour badge" description="When some achievement sets are complete and others aren't" disabled={!s.sidebarProgress} indent />
       <Toggle k="libraryFilter" label="Time to 100% filter" description="In Library Filters and dynamic collections (games whose page you have opened)" />
 
+      <Section title="Achievements" description="Steam's achievements window, and the community page for the chips" />
+      <Toggle k="achievementRows" label="Details in the achievements window" />
+      <Toggle k="chipPoints" label="Points chip" indent />
+      <Toggle k="chipTags" label="Tag chips" description="Missable, Unobtainable, Grind, Online..." indent />
+
       <Field label="Cached data" description="Each game is fetched at most once a week" bottomSeparator="none">
         <ClearCacheButton />
       </Field>
