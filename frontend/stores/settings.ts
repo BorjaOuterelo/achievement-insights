@@ -16,6 +16,9 @@ export interface Settings {
   libraryFilter: boolean;
 
   achievementRows: boolean;
+  achievementSwitch: boolean;
+  achievementRowsShown: boolean; // state of the toolbar switch
+  achievementFilter: boolean;
   chipPoints: boolean;
   chipTags: boolean;
 }
@@ -36,6 +39,9 @@ export const DEFAULTS: Settings = {
   sidebarHalf: true,
   libraryFilter: true,
   achievementRows: true,
+  achievementSwitch: true,
+  achievementRowsShown: true,
+  achievementFilter: true,
   chipPoints: true,
   chipTags: true,
 };

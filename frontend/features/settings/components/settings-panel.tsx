@@ -67,6 +67,8 @@ export function SettingsPanel() {
 
       <Section title="Achievements" description="Steam's achievements window, and the community page for the chips" />
       <Toggle k="achievementRows" label="Details in the achievements window" />
+      <Toggle k="achievementSwitch" label="Insights switch in the toolbar" description="Off: details always shown" disabled={!s.achievementRows} indent />
+      <Toggle k="achievementFilter" label="Insights filter" description="Show only missable, unobtainable, grind... achievements" disabled={!s.achievementRows} indent />
       <Toggle k="chipPoints" label="Points chip" indent />
       <Toggle k="chipTags" label="Tag chips" description="Missable, Unobtainable, Grind, Online..." indent />
 
