@@ -1,5 +1,13 @@
 import React from 'react';
+import { callable } from '@steambrew/client';
+import { log } from '../utils';
 import { readJson, writeJson } from '../utils/storage';
+
+// NOTE: webkit can't read localStorage, it gets these through the backend
+const backendSetSettings = callable<[{ settings: string }], string>('insights_set_settings');
+export function pushSettingsToBackend() {
+  backendSetSettings({ settings: JSON.stringify(getSettings()) }).catch(log);
+}
 
 export interface Settings {
   badge: boolean;
@@ -21,6 +29,9 @@ export interface Settings {
   achievementFilter: boolean;
   chipPoints: boolean;
   chipTags: boolean;
+
+  storeBox: boolean;
+  communityChips: boolean;
 }
 
 type Listener = (settings: Settings) => void;
@@ -44,6 +55,8 @@ export const DEFAULTS: Settings = {
   achievementFilter: true,
   chipPoints: true,
   chipTags: true,
+  storeBox: true,
+  communityChips: true,
 };
 const listeners = new Set<Listener>();
 let current: Settings | null = null;
@@ -64,6 +77,7 @@ export function setSetting<K extends keyof Settings>(key: K, value: Settings[K])
   current = { ...getSettings(), [key]: value };
   writeJson(KEY, current);
   listeners.forEach((fn) => fn(current!));
+  pushSettingsToBackend();
 }
 
 export function subscribeSettings(fn: Listener) {

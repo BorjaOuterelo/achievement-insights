@@ -92,6 +92,21 @@ function insights_get_achievements(appId)
     return fetch("ach:" .. appId, "https://steamhunters.com/api/apps/" .. appId .. "/achievements")
 end
 
+-- webkit can't see the client's localStorage, so the client pushes settings here
+local web_settings = "{}"
+
+function insights_set_settings(settings)
+    settings = tostring(settings or "")
+    if #settings > 0 and #settings < 4096 and settings:sub(1, 1) == "{" then
+        web_settings = settings
+    end
+    return "ok"
+end
+
+function insights_get_settings()
+    return web_settings
+end
+
 function insights_clear_cache()
     cache = {}
     return "ok"

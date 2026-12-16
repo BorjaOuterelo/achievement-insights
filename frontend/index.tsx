@@ -6,6 +6,7 @@ import { initSidebarProgress } from './features/sidebar-progress';
 import { initLibraryBox } from './features/library-box';
 import { SettingsPanel } from './features/settings/components/settings-panel';
 import { PopupContext } from './lib/steam';
+import { pushSettingsToBackend } from './stores/settings';
 import { log } from './utils';
 
 const FEATURES = [
@@ -44,6 +45,7 @@ function detachAll() {
 }
 
 export default definePlugin(() => {
+  pushSettingsToBackend();
   Millennium.AddWindowCreateHook?.((ctx) => attach(ctx as PopupContext));
   // plugin can load after the window already exists
   try {

@@ -1,10 +1,26 @@
-// store page box + community achievement chips
+/*
+ * Store page box + community achievement chips.
+ * Runs inside the web pages, not the client, so no React and no localStorage settings.
+ */
 import { callable } from '@steambrew/webkit';
 import { CHIPS_CSS, Obtainability, TAG_MISSABLE, enrichTitles } from '../shared/achievement-chips';
 import { BOX_LINK_TEXT, BOX_TITLE, boxCss, boxNotes, boxRows, steamHuntersUrl } from '../shared/insights-box';
 
 const getApp = callable<[{ appId: string }], string>('insights_get_app');
 const getAchievements = callable<[{ appId: string }], string>('insights_get_achievements');
+const getSettings = callable<[], string>('insights_get_settings');
+
+interface WebSettings {
+  storeBox: boolean;
+  communityChips: boolean;
+  chipPoints: boolean;
+  chipTags: boolean;
+}
+async function webSettings(): Promise<WebSettings> {
+  const s = parse(await getSettings().catch(() => '{}')) ?? {};
+  const on = (v: unknown) => v !== false; // default on until the client has sent anything
+  return { storeBox: on(s.storeBox), communityChips: on(s.communityChips), chipPoints: on(s.chipPoints), chipTags: on(s.chipTags) };
+}
 
 interface ApiAchievement {
   apiName: string;
@@ -126,6 +142,7 @@ export default async function WebkitMain() {
   const store = url.match(/^https:\/\/store\.steampowered\.com\/app\/(\d+)/);
   const community = url.match(/^https:\/\/steamcommunity\.com\/(?:(?:id|profiles)\/[^/]+\/achievements|stats)\/(\d+)/);
   if (!store && !(community && /achievements/.test(url))) return;
-  if (store) return storePage(store[1]);
-  if (community) return achievementsPage(community[1], { points: true, tags: true });
+  const s = await webSettings();
+  if (store && s.storeBox) return storePage(store[1]);
+  if (community && s.communityChips) return achievementsPage(community[1], { points: s.chipPoints, tags: s.chipTags });
 }

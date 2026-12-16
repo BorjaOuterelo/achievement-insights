@@ -39,7 +39,7 @@ export function SettingsPanel() {
   return (
     <>
       <Section title="Game page" />
-      <Toggle k="badge" label="Achievement Insights tile" description="Shown next to play time" />
+      <Toggle k="badge" label="Achievement Insights tile" description="The tile next to Steam's play time and achievements. Click it to open the game on SteamHunters." />
       <Toggle k="tileTime" label="Time to 100%" disabled={!s.badge} indent />
       <div style={{ paddingLeft: 24 }}>
         <Field label="Which time" disabled={!s.badge || !s.tileTime}>
@@ -71,6 +71,10 @@ export function SettingsPanel() {
       <Toggle k="achievementFilter" label="Insights filter" description="Show only missable, unobtainable, grind... achievements" disabled={!s.achievementRows} indent />
       <Toggle k="chipPoints" label="Points chip" indent />
       <Toggle k="chipTags" label="Tag chips" description="Missable, Unobtainable, Grind, Online..." indent />
+
+      <Section title="Steam web pages" />
+      <Toggle k="storeBox" label="Achievement Insights box on store pages" />
+      <Toggle k="communityChips" label="Chips on community achievement pages" />
 
       <Field label="Cached data" description="Each game is fetched at most once a week" bottomSeparator="none">
         <ClearCacheButton />
