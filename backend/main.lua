@@ -1,15 +1,18 @@
--- achievement insights backend. talks to steamhunters, keeps a small cache
--- (the frontend caches for a week on top of this)
+--[[
+  Achievement Insights backend.
+  Talks to SteamHunters and keeps a small in-memory cache; the frontend
+  caches for a week on top of this.
+]]
 
 local logger = require("logger")
 local millennium = require("millennium")
 local http = require("http")
 
-local CACHE_TTL = 6 * 3600
+local CACHE_TTL_SECONDS = 6 * 3600
 local ERROR_BODY = '{"error":true}'
 local NOT_FOUND_BODY = '{"notFound":true}'
 
--- on 429/5xx stop everything until blocked_until. doubles each time, 1m..30m
+-- On 429/5xx we stop everything until blocked_until. Backoff doubles each time (1m..30m).
 local MIN_BACKOFF, MAX_BACKOFF = 60, 1800
 local blocked_until = 0
 local backoff = MIN_BACKOFF
@@ -35,7 +38,7 @@ local cache = {}
 
 local function cached(key)
     local entry = cache[key]
-    if entry and os.time() - entry.timestamp < CACHE_TTL then
+    if entry and os.time() - entry.timestamp < CACHE_TTL_SECONDS then
         return entry.body
     end
 end
@@ -92,7 +95,7 @@ function insights_get_achievements(appId)
     return fetch("ach:" .. appId, "https://steamhunters.com/api/apps/" .. appId .. "/achievements")
 end
 
--- webkit can't see the client's localStorage, so the client pushes settings here
+-- Webkit can't see the client's localStorage, so the client pushes settings here.
 local web_settings = "{}"
 
 function insights_set_settings(settings)

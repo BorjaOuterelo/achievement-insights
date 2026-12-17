@@ -16,7 +16,7 @@ const WEEK = 7 * 24 * 3600 * 1000; // their numbers barely move, no point refetc
 const RETRY_AFTER_MS = 10 * 60 * 1000;
 const SPACING_MS = 1000; // max 1 req/s, newest first
 
-// times are minutes
+/** All times are in minutes. */
 export interface SteamHuntersApp {
   found: true;
   name: string;
@@ -82,7 +82,10 @@ interface Job {
   id: string;
 }
 
-// every request to steamhunters goes through here
+/**
+ * Every request to SteamHunters goes through this queue: newest first, at most
+ * one per second, paused while the backend reports a rate limit.
+ */
 const scheduler = (() => {
   const queue: Job[] = [];
   let busy = false;
@@ -228,6 +231,7 @@ export function onDataUpdate(fn: Listener) {
   return () => void listeners.delete(fn);
 }
 
+/** Drops both client caches and the backend's in-memory one. */
 export async function clearDataCache() {
   apps.clear();
   achievements.clear();
