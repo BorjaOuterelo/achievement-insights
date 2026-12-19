@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/SteamClientHomebrew/Millennium/main/src/sys/plugin-schema.json",
   "name": "achievement-insights",
   "common_name": "Achievement Insights",
-  "description": "SteamHunters achievement data in Steam",
-  "version": "0.0.1",
+  "description": "SteamHunters achievement data in Steam: time to 100%, points, missable and unobtainable achievements, in the library, the achievements window and on store pages.",
+  "version": "0.1.0",
   "backendType": "lua"
 }

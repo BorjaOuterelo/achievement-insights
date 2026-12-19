@@ -1,6 +1,6 @@
 {
   "name": "achievement-insights",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "SteamHunters achievement data in Steam (Millennium plugin)",
   "type": "module",
   "main": "./frontend/index.tsx",
