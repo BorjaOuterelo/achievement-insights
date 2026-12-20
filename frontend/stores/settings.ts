@@ -66,7 +66,7 @@ function load(): Settings {
   const stored = readJson<Record<string, unknown>>(KEY) ?? {};
   const s: Record<string, unknown> = { ...DEFAULTS };
   for (const k in DEFAULTS) if (typeof stored[k] === typeof s[k]) s[k] = stored[k];
-  if (s.timeMode != 'median' && s.timeMode != 'fastest') s.timeMode = DEFAULTS.timeMode;
+  if (s.timeMode !== 'median' && s.timeMode !== 'fastest') s.timeMode = DEFAULTS.timeMode;
   return s as unknown as Settings;
 }
 
@@ -77,8 +77,14 @@ export function getSettings(): Settings {
 export function setSetting<K extends keyof Settings>(key: K, value: Settings[K]) {
   current = { ...getSettings(), [key]: value };
   writeJson(KEY, current);
-  listeners.forEach((fn) => fn(current!));
   pushSettingsToBackend();
+  for (const fn of listeners) {
+    try {
+      fn(current);
+    } catch (e) {
+      log(e);
+    }
+  }
 }
 
 export function subscribeSettings(fn: Listener) {
