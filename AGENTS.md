@@ -68,7 +68,7 @@ docs/screenshots/     README images
 - **Library Filters** (`features/library-filter/filter-patch.ts`): filter groups 10 and 11 are ours (Steam uses 0–8, ProtonDB Badges uses 9). `TIME_BUCKETS` are stored by position in users' dynamic collections, so don't reorder or remove them, only append. The patch is never undone on disable, on purpose: ProtonDB Badges wraps the same methods.
 - **Achievements window** (`features/achievement-rows`): Steam's Nov 2026 window has no class modules, so this matches title text and clones Steam's own elements. Expect it to break on Steam updates; keep changes small and defensive.
 - **Steam class names are hashed** and change between builds. Look them up with `findClassModule` or `classModuleFinder` (see `lib/steam.ts`, `lib/stat-mount.tsx`); never hard-code a hashed class.
-- **Version** is in `package.json` and `plugin.json`, and in the backend User-Agent in `backend/main.lua`. Bump all three together.
+- **Version** is in `package.json` and `plugin.json`, and in the backend User-Agent in `backend/main.lua`. Bump all three together, and move the `Unreleased` entries in `CHANGELOG.md` under the new version. Write changelog entries for players (what they see), not as commit messages. The GitHub release for a version uses its changelog section as notes. Never move a tag that has been pushed: release a new version instead.
 
 ## Testing in Steam
 
