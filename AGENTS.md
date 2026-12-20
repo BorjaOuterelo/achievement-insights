@@ -9,8 +9,10 @@ bun install
 bun run build                  # millennium-ttc prod build -> .millennium/Dist (gitignored)
 bun run dev                    # dev build
 bun run format                 # Prettier (TS, Markdown, imports sorted) + StyLua (Lua)
-bun run check                  # format check, both typechecks, luac syntax check
+bun run check                  # format check, both typechecks, luac syntax check, luacheck
 ```
+
+`luacheck` is a system tool: `yay -S luacheck` (config in `.luacheckrc`).
 
 Formatting is set by `.prettierrc.json`, `stylua.toml` and `.editorconfig`; run `bun run format` instead of formatting by hand.
 
