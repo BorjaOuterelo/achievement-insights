@@ -30,6 +30,7 @@ local function header(response, name)
             return v
         end
     end
+    return nil
 end
 
 local HEADERS = {
