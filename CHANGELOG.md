@@ -4,6 +4,8 @@ All notable changes to Achievement Insights are listed here. The format follows 
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-20
+
 ### Added
 
 - Each GitHub release has a ready-to-install zip, so you can install the plugin without building it.
@@ -48,7 +50,8 @@ First release.
 - The same box on store pages, and the same points and tags on community achievement pages.
 - A setting for every part, in Millennium's plugin settings.
 
-[Unreleased]: https://github.com/BorjaOuterelo/achievement-insights/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/BorjaOuterelo/achievement-insights/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/BorjaOuterelo/achievement-insights/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BorjaOuterelo/achievement-insights/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BorjaOuterelo/achievement-insights/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BorjaOuterelo/achievement-insights/releases/tag/v0.1.0

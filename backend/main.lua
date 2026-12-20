@@ -36,7 +36,7 @@ end
 local HEADERS = {
     ["Accept"] = "application/json",
     ["X-Requested-With"] = "Steam",
-    ["User-Agent"] = "Achievement-Insights-Millennium-Plugin/0.1.2",
+    ["User-Agent"] = "Achievement-Insights-Millennium-Plugin/0.1.3",
 }
 
 local cache = {}
