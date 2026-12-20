@@ -8,12 +8,13 @@ Achievement Insights is a [Millennium](https://steambrew.app) plugin for the des
 bun install
 bun run build                  # millennium-ttc prod build -> .millennium/Dist (gitignored)
 bun run dev                    # dev build
-bunx tsc --noEmit -p frontend  # typecheck client code
-bunx tsc --noEmit -p webkit    # typecheck web-page code
-luac -p backend/main.lua       # syntax-check the backend
+bun run format                 # Prettier (TS, Markdown, imports sorted) + StyLua (Lua)
+bun run check                  # format check, both typechecks, luac syntax check
 ```
 
-There are no automated tests. Before calling a change done, run both type checks and the build, then check the change in Steam (see "Testing in Steam"). If you can't test in Steam, say so rather than claiming a UI change works.
+Formatting is set by `.prettierrc.json`, `stylua.toml` and `.editorconfig`; run `bun run format` instead of formatting by hand.
+
+There are no automated tests. Before calling a change done, run `bun run check` and the build, then check the change in Steam (see "Testing in Steam"). If you can't test in Steam, say so rather than claiming a UI change works.
 
 Install for development by symlinking the repo into Millennium's plugins folder, then enable the plugin and restart Steam:
 
@@ -30,7 +31,7 @@ Three runtimes, each with its own limits:
 - `backend/main.lua`: Lua backend, and the only code that talks to SteamHunters (6h cache, rate-limit brake). Global functions named `insights_*` are what the other two call through `callable(...)`. Every one returns a string (JSON or `"ok"`).
 - `frontend/`: runs in the Steam client (SharedJSContext). React comes from Steam (`window.SP_REACT`, see `frontend/tsconfig.json`), so don't add a React dependency. `index.tsx` attaches each feature in `FEATURES` to the main desktop window only.
 - `webkit/index.tsx`: injected into store and community pages. No React, and no access to the client's localStorage. It gets settings from the backend (`insights_get_settings`), which the client pushes there on every change.
-- `shared/`: plain TS used by both frontend and webkit (chips, the insights box, palette). Keep it free of React, `@steambrew/*` and client-only globals.
+- `shared/`: plain TS used by both frontend and webkit (chips, the insights box, palette, SteamHunters parsing in `steamhunters-data.ts`, `dom.ts`, `throttle.ts`). Keep it free of React, `@steambrew/*` and client-only globals.
 
 ```
 frontend/
@@ -43,7 +44,7 @@ frontend/
     settings/         Settings panel (Millennium → Plugin Settings)
   stores/             steamhunters.ts (cached, queued fetches), settings.ts
   lib/                Steam helpers (class lookup, mounting React, progress, icon)
-  utils/              log, storage, dom, throttle
+  utils/              log, storage, DOM observer
 docs/screenshots/     README images
 ```
 
@@ -55,10 +56,11 @@ docs/screenshots/     README images
 - Log with `log()` from `frontend/utils`, never bare `console.log`.
 - Wrap anything that touches Steam internals in try/catch: one broken feature must not take down the others.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): summary`, with the summary in the imperative ("add", not "added"). Types: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`. The scope is optional and names the feature (e.g. `feat(store): ...`, `fix(library-filter): ...`). Mark breaking changes with `!` (`feat!: ...`) or a `BREAKING CHANGE:` line in the body.
+- Commit in small logical steps: one logical change per commit, each one building and passing `bun run check` on its own (see `gitworkflows(7)`, "Separate changes"). Keep formatting-only changes in their own commit.
 
 ## Things that are easy to break
 
-- **SteamHunters rate limits.** Every request goes through the queue in `frontend/stores/steamhunters.ts` (at most 1 a second, newest first, paused on rate limit) and the backend cache and backoff. Only request the game the user is looking at; never fetch in bulk or bypass the queue. The Library Filter reads `apps.cached()` only, so it knows just the games whose page was opened, and that's intended. The API is undocumented, so parse defensively (see `parseApp` and `parseAchievements`).
+- **SteamHunters rate limits.** Every request goes through the queue in `frontend/stores/steamhunters.ts` (at most 1 a second, newest first, paused on rate limit) and the backend cache and backoff. Only request the game the user is looking at; never fetch in bulk or bypass the queue. The Library Filter reads `apps.cached()` only, so it knows just the games whose page was opened, and that's intended. The API is undocumented, so parse defensively (see `parseApp` and `parseAchievements` in `shared/steamhunters-data.ts`).
 - **Title matching.** Chips are matched to achievements by title text (`shared/achievement-chips.ts`), and SteamHunters titles are English, so chips only appear when Steam is in English. Known limitation (TODO in that file).
 - **Library Filters** (`features/library-filter/filter-patch.ts`): filter groups 10 and 11 are ours (Steam uses 0–8, ProtonDB Badges uses 9). `TIME_BUCKETS` are stored by position in users' dynamic collections, so don't reorder or remove them, only append. The patch is never undone on disable, on purpose: ProtonDB Badges wraps the same methods.
 - **Achievements window** (`features/achievement-rows`): Steam's Nov 2026 window has no class modules, so this matches title text and clones Steam's own elements. Expect it to break on Steam updates; keep changes small and defensive.
@@ -79,6 +81,8 @@ Changes are tested in the real client, not only by type checks.
 
 ## Rules
 
+- **Millennium guidelines** ([Submitting Plugins](https://docs.steambrew.app/developers/submitting-plugins)). The plugin must not be primarily AI-generated, and AI assistance must be disclosed in the submission pull request. Never rewrite code, comments or history to make AI-written work look human-written: the guidelines forbid it outright. The plugin must do something specific to the Steam client (not just add or hide a store button). The native-look and no-themes rules are under **Look** below.
+- **Releases.** Every update needs a new pull request to [PluginDatabase](https://github.com/SteamClientHomebrew/PluginDatabase) that pins the new commit, and users only get it once that is merged. Never modify those pull requests from an agent session (no comments, edits or pushes); draft text for the user to post instead.
 - **Achievements only.** No collection, backlog or "move to collection" features. These were removed on purpose.
 - **Be polite to SteamHunters.** Fetch only for the game the user opens. Never fetch in bulk or in the background. Keep the one-request-a-second queue, the caches (6h in the backend, 7 days in the client) and the 429/5xx brake.
 - **Naming.** The UI says "Achievement Insights" (or "Insights" where space is short). Mention SteamHunters only next to a link to it (e.g. "Data: SteamHunters ↗"). Code and docs may name SteamHunters as the data source. Use "players", not "hunters".
