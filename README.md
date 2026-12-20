@@ -73,15 +73,13 @@ Everything can be turned off on its own in the plugin's settings in Millennium, 
 
 ## Install
 
-Achievement Insights isn't in Millennium's plugin list yet. Until it is, build it yourself:
+Achievement Insights isn't in Millennium's plugin list yet. Until it is:
 
-```sh
-bun install
-bun run build
-ln -s "$PWD" "${XDG_DATA_HOME:-$HOME/.local/share}/millennium/plugins/achievement-insights"
-```
+1. Download `achievement-insights-<version>.zip` from the [latest release](https://github.com/BorjaOuterelo/achievement-insights/releases/latest).
+2. Extract it into Millennium's plugins folder: `~/.local/share/millennium/plugins` on Linux, or `millennium\plugins` inside your Steam folder on Windows. You should end up with an `achievement-insights` folder there.
+3. Enable the plugin in Millennium and restart Steam.
 
-On Windows, copy or link the folder into `millennium\plugins` inside your Steam folder instead. Then enable the plugin in Millennium and restart Steam.
+To build it from source instead, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 It needs the Steam desktop client with Millennium. Points and tags in the achievements window need Steam in English (see below).
 

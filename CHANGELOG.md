@@ -6,6 +6,7 @@ All notable changes to Achievement Insights are listed here. The format follows 
 
 ### Added
 
+- Each GitHub release has a ready-to-install zip, so you can install the plugin without building it.
 - The plugin ships with its licence and the third-party notices.
 
 ## [0.1.2] - 2026-12-20

@@ -1,0 +1,66 @@
+name: Release
+
+# On a version tag: build, package like Millennium's plugin database does, and publish a GitHub
+# release with the changelog section as notes and the zip attached. Run it by hand to (re)attach
+# the zip to an existing tag.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build and attach, e.g. v0.1.2
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+
+      - name: Check the tag matches the version
+        run: |
+          version=$(jq -r .version package.json)
+          [ "v$version" = "$TAG" ] || { echo "::error::tag $TAG but package.json says $version"; exit 1; }
+          [ "$(jq -r .version plugin.json)" = "$version" ] || { echo "::error::plugin.json version differs"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      # same layout as PluginDatabase's scripts/build/prepare-dist.sh
+      - name: Package
+        run: |
+          name=$(jq -r .name plugin.json)
+          out="dist/$name"
+          mkdir -p "$out"
+          cp -r .millennium plugin.json backend "$out/"
+          cp README.md "$out/"
+          for f in $(jq -r '.include // [] | .[]' plugin.json); do cp -r "$f" "$out/"; done
+          (cd dist && zip -qr "../$name-$VERSION.zip" "$name")
+          echo "ZIP=$name-$VERSION.zip" >> "$GITHUB_ENV"
+          unzip -l "$name-$VERSION.zip"
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '$0 ~ "^## \\["v"\\]"{on=1; next} on && (/^## \[/ || /^\[[^]]*\]: /){exit} on' CHANGELOG.md | sed '/./,$!d' > notes.md
+          [ -s notes.md ] || { echo "::error::no section for $VERSION in CHANGELOG.md"; exit 1; }
+          link=$(grep "^\[$VERSION\]:" CHANGELOG.md | sed 's/^[^:]*: //')
+          case "$link" in *compare*) printf '\n**Full changelog:** %s\n' "$link" >> notes.md ;; esac
+          cat notes.md
+
+      - name: Publish
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP" --clobber
+          else
+            gh release create "$TAG" "$ZIP" --verify-tag --title "$VERSION" --notes-file notes.md
+          fi
