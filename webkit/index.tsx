@@ -5,8 +5,10 @@
 import { callable } from '@steambrew/webkit';
 
 import { CHIPS_CSS, enrichTitles } from '../shared/achievement-chips';
+import { injectStyles } from '../shared/dom';
 import { BOX_LINK_TEXT, BOX_TITLE, boxCss, boxNotes, boxRows, steamHuntersUrl } from '../shared/insights-box';
 import { missableNames, parseAchievements, parseApp, SteamHuntersAchievement } from '../shared/steamhunters-data';
+import { throttle } from '../shared/throttle';
 
 const getApp = callable<[{ appId: string }], string>('insights_get_app');
 const getAchievements = callable<[{ appId: string }], string>('insights_get_achievements');
@@ -34,14 +36,6 @@ ${boxCss('#' + BOX_ID)}
 `;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-function injectStyles(): void {
-  if (document.getElementById(STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = CSS;
-  document.head.appendChild(style);
-}
 
 function parse(body: string): any {
   try {
@@ -95,7 +89,7 @@ async function storePage(appId: string): Promise<void> {
   for (let i = 0; i < 20 && !document.querySelector('div.rightcol.game_meta_data'); i++) await sleep(250);
   const box = storeBox();
   if (!box) return;
-  injectStyles();
+  injectStyles(document, STYLE_ID, CSS);
   box.innerHTML = `<div class="block_title">${BOX_TITLE}</div><div class="ach-insights-box-muted">Loading...</div>`;
   const app = parse(await getApp({ appId }).catch(() => ''));
   renderStore(box, appId, app, []);
@@ -105,20 +99,11 @@ async function storePage(appId: string): Promise<void> {
 async function achievementsPage(appId: string, show: { points: boolean; tags: boolean }): Promise<void> {
   const list = await fetchAchievements(appId);
   if (!list.length) return;
-  injectStyles();
+  injectStyles(document, STYLE_ID, CSS);
   // page re-renders the list on scroll/filter
-  let queued = false;
-  const run = () => {
-    queued = false;
-    enrichTitles(document.body, list, TITLE_ATTR, 'head, script, style, nav, header', show);
-  };
+  const run = () => enrichTitles(document.body, list, TITLE_ATTR, 'head, script, style, nav, header', show);
   run();
-  new MutationObserver(() => {
-    if (!queued) {
-      queued = true;
-      setTimeout(run, 200);
-    }
-  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  new MutationObserver(throttle(run, 200)).observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 
 export default async function WebkitMain() {

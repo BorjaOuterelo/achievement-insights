@@ -1,3 +1,4 @@
+import { throttle } from '../../../shared/throttle';
 import {
   AppFilter,
   AppOverview,
@@ -12,7 +13,6 @@ import {
 import { getSettings } from '../../stores/settings';
 import { apps } from '../../stores/steamhunters';
 import { log } from '../../utils';
-import { throttle } from '../../utils/throttle';
 
 // steam uses 0-8, protondb badges plugin takes 9
 export const TIME_GROUP = 10;

@@ -3,7 +3,15 @@ import { DialogButton } from '@steambrew/client';
 import { BOX_TITLE, boxCss, BoxData, boxNotes, boxRows } from '../../../shared/insights-box';
 import { PALETTE } from '../../../shared/palette';
 import { useStore } from '../../hooks/use-store';
-import { classModuleFinder, getLibraryPath, libraryAppIdFromPath, mountReact, openSteamHunters, ReactRoot } from '../../lib/steam';
+import {
+  classModuleFinder,
+  getLibraryPath,
+  libraryAppIdFromPath,
+  mountReact,
+  openSteamHunters,
+  ReactRoot,
+  unmountReact,
+} from '../../lib/steam';
 import { getSettings, subscribeSettings } from '../../stores/settings';
 import { achievements, AppResult, apps, missableNames, SteamHuntersAchievement } from '../../stores/steamhunters';
 import { cn } from '../../utils';
@@ -100,8 +108,7 @@ export function initLibraryBox(doc: Document): () => void {
 
   const unmount = () => {
     if (!mounted) return;
-    mounted.root.unmount();
-    mounted.host.remove();
+    unmountReact(mounted);
     mounted = null;
   };
 

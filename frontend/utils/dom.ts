@@ -1,13 +1,7 @@
 import { log } from '.';
-import { throttle } from './throttle';
+import { throttle } from '../../shared/throttle';
 
-export function injectStyles(doc: Document, id: string, css: string) {
-  if (doc.getElementById(id)) return;
-  const style = doc.createElement('style');
-  style.id = id;
-  style.textContent = css;
-  doc.head.appendChild(style);
-}
+export { injectStyles } from '../../shared/dom';
 
 export function observeThrottled(doc: Document, callback: () => void, delayMs: number) {
   const run = () => {

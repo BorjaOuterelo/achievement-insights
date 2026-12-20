@@ -2,6 +2,7 @@ import React from 'react';
 import { findClassModule, findModuleExport, getReactInstance } from '@steambrew/client';
 
 import { steamHuntersUrl } from '../../shared/insights-box';
+import { log } from '../utils';
 
 export interface AppOverview {
   appid: number;
@@ -83,6 +84,16 @@ export function mountReact(host: Element, node: React.ReactNode): ReactRoot {
   const root = reactDom.createRoot(host);
   root.render(node);
   return root;
+}
+
+/** Unmounts a root made by mountReact and removes its host element. */
+export function unmountReact(mounted: { host: Element; root: ReactRoot }): void {
+  try {
+    mounted.root.unmount();
+  } catch (e) {
+    log('unmount failed', e);
+  }
+  mounted.host.remove();
 }
 
 type Props = Record<string, unknown>;

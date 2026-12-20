@@ -2,7 +2,7 @@ import React from 'react';
 
 import { subscribeSettings } from '../stores/settings';
 import { injectStyles, observeThrottled } from '../utils/dom';
-import { classModuleFinder, getLibraryPath, libraryAppIdFromPath, mountReact, ReactRoot } from './steam';
+import { classModuleFinder, getLibraryPath, libraryAppIdFromPath, mountReact, ReactRoot, unmountReact } from './steam';
 
 export const statClasses = classModuleFinder(
   'GameStat',
@@ -41,8 +41,7 @@ export function initStatMount(
   const unmount = (section: Element) => {
     const mounted = mounts.get(section);
     if (!mounted) return;
-    mounted.root.unmount();
-    mounted.host.remove();
+    unmountReact(mounted);
     mounts.delete(section);
   };
   const unmountAll = () => {

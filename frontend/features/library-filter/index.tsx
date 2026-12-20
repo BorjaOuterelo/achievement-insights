@@ -1,7 +1,6 @@
-import { AppFilter, classModuleFinder, findFiberProps, getUIStore, mountReact, ReactRoot } from '../../lib/steam';
+import { AppFilter, classModuleFinder, findFiberProps, getUIStore, mountReact, ReactRoot, unmountReact } from '../../lib/steam';
 import { getSettings, subscribeSettings } from '../../stores/settings';
 import { onDataUpdate } from '../../stores/steamhunters';
-import { log } from '../../utils';
 import { injectStyles, observeThrottled } from '../../utils/dom';
 import { BucketProps, InsightsBucket, PanelClasses } from './components/insights-bucket';
 import { clearSelection, deactivateFilterPatch, ensureGroups, installFilterPatch, rematchLibrary } from './filter-patch';
@@ -39,12 +38,7 @@ export function initLibraryFilter(doc: Document): () => void {
   const unmount = (area: Element) => {
     const mounted = mounts.get(area);
     if (!mounted) return;
-    try {
-      mounted.root.unmount();
-    } catch (e) {
-      log('bucket unmount failed', e);
-    }
-    mounted.host.remove();
+    unmountReact(mounted);
     mounts.delete(area);
   };
   const unmountAll = () => {
