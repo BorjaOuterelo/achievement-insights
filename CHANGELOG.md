@@ -4,6 +4,10 @@ All notable changes to Achievement Insights are listed here. The format follows 
 
 ## [Unreleased]
 
+### Added
+
+- The plugin ships with its licence and the third-party notices.
+
 ## [0.1.2] - 2026-12-20
 
 ### Added
