@@ -65,22 +65,21 @@ function decorate(row: HTMLElement, force: boolean): void {
   if (!force && row.getAttribute(APP_ATTR) === String(appId)) return;
   row.setAttribute(APP_ATTR, String(appId));
   const l = label(appId);
-  if (!l) {
-    row.removeAttribute(LABEL_ATTR);
-    row.removeAttribute(DONE_ATTR);
-    row.removeAttribute(HALF_ATTR);
-    return;
-  }
+  if (!l) return clearLabel(row);
   row.setAttribute(LABEL_ATTR, l.text);
   row.toggleAttribute(DONE_ATTR, l.done);
   row.toggleAttribute(HALF_ATTR, l.half);
 }
 
-function clear(row: Element): void {
-  row.removeAttribute(APP_ATTR);
+function clearLabel(row: Element): void {
   row.removeAttribute(LABEL_ATTR);
   row.removeAttribute(DONE_ATTR);
   row.removeAttribute(HALF_ATTR);
+}
+
+function clear(row: Element): void {
+  row.removeAttribute(APP_ATTR);
+  clearLabel(row);
 }
 
 export function initSidebarProgress(doc: Document): () => void {
