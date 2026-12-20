@@ -5,7 +5,7 @@ import { PALETTE } from '../../../shared/palette';
 import { useStore } from '../../hooks/use-store';
 import { classModuleFinder, getLibraryPath, libraryAppIdFromPath, mountReact, openSteamHunters, ReactRoot } from '../../lib/steam';
 import { getSettings, subscribeSettings } from '../../stores/settings';
-import { achievements, AppResult, apps, Obtainability, SteamHuntersAchievement, TAG_MISSABLE } from '../../stores/steamhunters';
+import { achievements, AppResult, apps, missableNames, SteamHuntersAchievement } from '../../stores/steamhunters';
 import { cn } from '../../utils';
 import { injectStyles, observeThrottled } from '../../utils/dom';
 
@@ -37,9 +37,7 @@ function boxData(app: AppResult, list: SteamHuntersAchievement[] | null | undefi
     playersStarted: app.playersStarted,
     playersPerfected: app.playersPerfected,
     unobtainableCount: app.unobtainableCount,
-    missable: (list ?? [])
-      .filter((a) => a.tagIds.includes(TAG_MISSABLE) && a.obtainability !== Obtainability.Unobtainable)
-      .map((a) => a.name),
+    missable: missableNames(list),
   };
 }
 
@@ -109,7 +107,6 @@ export function initLibraryBox(doc: Document): () => void {
 
   const scan = () => {
     const appId = getSettings().libraryBox ? libraryAppIdFromPath(getLibraryPath()) : null;
-    // log('library box', appId, !!columnClasses());
     const c = columnClasses();
     const column = appId && c ? doc.querySelector('.' + c.RightColumn) : null;
     if (!appId || !c || !column) return unmount();

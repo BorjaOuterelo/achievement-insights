@@ -8,15 +8,7 @@ import { getProgress, Progress } from '../../../lib/progress';
 import { StatClasses } from '../../../lib/stat-mount';
 import { openSteamHunters } from '../../../lib/steam';
 import { Settings, useSettings } from '../../../stores/settings';
-import {
-  achievements,
-  AppResult,
-  apps,
-  formatMinutes,
-  Obtainability,
-  SteamHuntersAchievement,
-  TAG_MISSABLE,
-} from '../../../stores/steamhunters';
+import { achievements, AppResult, apps, formatMinutes, missableNames, SteamHuntersAchievement } from '../../../stores/steamhunters';
 import { cn } from '../../../utils';
 
 const MUTED = PALETTE.muted;
@@ -65,7 +57,7 @@ export function summarize(
 
   const warnings: string[] = [];
   if (app.unobtainableCount > 0) warnings.push(`${app.unobtainableCount} unobtainable`);
-  const missables = list?.filter((a) => a.tagIds.includes(TAG_MISSABLE) && a.obtainability !== Obtainability.Unobtainable).length ?? 0;
+  const missables = missableNames(list).length;
   if (missables > 0) warnings.push(`${missables} missable`);
 
   const tip = [

@@ -1,6 +1,6 @@
 import { callable } from '@steambrew/client';
 
-import type { Obtainability } from '../../shared/achievement-chips';
+import { AppResult, parseAchievements, parseApp, SteamHuntersAchievement } from '../../shared/steamhunters-data';
 import { isSteamApp } from '../lib/steam';
 import { log } from '../utils';
 import { readJson, removeKey, writeJson } from '../utils/storage';
@@ -11,35 +11,13 @@ const backendClearCache = callable<[], string>('insights_clear_cache');
 
 export { Obtainability, TAG_MISSABLE, TAG_NAMES } from '../../shared/achievement-chips';
 export { formatMinutes } from '../../shared/insights-box';
+export { missableNames } from '../../shared/steamhunters-data';
+export type { AppResult, SteamHuntersAchievement, SteamHuntersApp } from '../../shared/steamhunters-data';
 
 const KEY_PREFIX = 'ach-insights:';
 const WEEK = 7 * 24 * 3600 * 1000; // their numbers barely move, no point refetching more often
 const RETRY_AFTER_MS = 10 * 60 * 1000;
 const SPACING_MS = 1000; // max 1 req/s, newest first
-
-/** All times are in minutes. */
-export interface SteamHuntersApp {
-  found: true;
-  name: string;
-  medianMinutes: number | null;
-  fastestMinutes: number | null;
-  points: number;
-  achievementCount: number;
-  unobtainableCount: number;
-  playersStarted: number;
-  playersPerfected: number;
-}
-export type AppResult = SteamHuntersApp | { found: false };
-
-export interface SteamHuntersAchievement {
-  apiName: string;
-  name: string;
-  description: string;
-  points: number;
-  steamPercentage: number;
-  obtainability: Obtainability;
-  tagIds: number[];
-}
 
 type Kind = 'app' | 'ach';
 interface Stored<T> {
@@ -47,39 +25,6 @@ interface Stored<T> {
   data: T;
 }
 type Listener = (appId: number) => void;
-
-const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-const numOrNull = (v: unknown) => (typeof v === 'number' && v > 0 ? v : null);
-
-function parseApp(r: any): AppResult {
-  if (!r || r.notFound || typeof r.name !== 'string') return { found: false };
-  return {
-    found: true,
-    name: r.name,
-    medianMinutes: numOrNull(r.medianCompletionTime),
-    fastestMinutes: numOrNull(r.fastestCompletionTime),
-    points: num(r.points),
-    achievementCount: num(r.achievementCount),
-    unobtainableCount: num(r.unobtainableAchievementCount),
-    playersStarted: num(r.playersStartedCount),
-    playersPerfected: num(r.playersPerfectedCount),
-  };
-}
-
-function parseAchievements(raw: any): SteamHuntersAchievement[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .filter((a) => typeof a?.apiName === 'string')
-    .map((a) => ({
-      apiName: a.apiName,
-      name: String(a.name ?? ''),
-      description: String(a.description ?? ''),
-      points: num(a.points),
-      steamPercentage: num(a.steamPercentage),
-      obtainability: num(a.obtainability),
-      tagIds: Array.isArray(a.tagIds) ? a.tagIds.filter((t: unknown) => typeof t === 'number') : [],
-    }));
-}
 
 interface Job {
   run: () => Promise<'done' | 'limited'>;

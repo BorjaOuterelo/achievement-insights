@@ -1,6 +1,8 @@
 import React from 'react';
 import { findClassModule, findModuleExport, getReactInstance } from '@steambrew/client';
 
+import { steamHuntersUrl } from '../../shared/insights-box';
+
 export interface AppOverview {
   appid: number;
   BIsModOrShortcut?(): boolean;
@@ -73,7 +75,7 @@ export function libraryAppIdFromPath(path: string | null) {
 }
 
 export function openSteamHunters(appId: number): void {
-  window.open(`steam://openurl_external/https://steamhunters.com/apps/${appId}/achievements`);
+  window.open(`steam://openurl_external/${steamHuntersUrl(appId)}`);
 }
 
 export function mountReact(host: Element, node: React.ReactNode): ReactRoot {
