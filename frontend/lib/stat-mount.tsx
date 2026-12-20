@@ -29,7 +29,16 @@ interface Mounted {
   appId: number;
 }
 
-// `order` keeps several of our stats in a stable order when more than one is mounted
+const ourOrder = (el: Element) => Number((el as HTMLElement).dataset?.achInsightsOrder);
+
+// Steam adds some of its stats late (Achievements, once its data loads), after ours. Move ours back
+// to the end, so the tile sits in the same place every time; `order` sorts several of ours.
+export function keepAfterSteamStats(section: Element, host: HTMLElement, order: number) {
+  let next = host.nextElementSibling;
+  while (next && ourOrder(next) > order) next = next.nextElementSibling;
+  if (next) section.appendChild(host);
+}
+
 export function initStatMount(
   doc: Document,
   enabled: () => boolean,
@@ -59,13 +68,14 @@ export function initStatMount(
     const sections = new Set<Element>(Array.from(doc.querySelectorAll('.' + classes.GameStatsSection)));
     for (const [section, mounted] of Array.from(mounts)) {
       if (!sections.has(section) || !section.contains(mounted.host) || mounted.appId !== appId) unmount(section);
+      else keepAfterSteamStats(section, mounted.host, order);
     }
     for (const section of sections) {
       if (mounts.has(section)) continue;
       const host = doc.createElement('div');
       host.style.display = 'contents';
       host.dataset.achInsightsOrder = String(order);
-      const after = Array.from(section.children).find((el) => Number((el as HTMLElement).dataset?.achInsightsOrder) > order);
+      const after = Array.from(section.children).find((el) => ourOrder(el) > order);
       section.insertBefore(host, after ?? null);
       mounts.set(section, { host, root: mountReact(host, render(appId, classes)), appId });
     }
