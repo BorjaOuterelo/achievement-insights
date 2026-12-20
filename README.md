@@ -1,47 +1,79 @@
 # Achievement Insights
 
-A [Millennium](https://steambrew.app) plugin that brings [SteamHunters](https://steamhunters.com) achievement data into Steam.
+A [Millennium](https://steambrew.app) plugin that brings [SteamHunters](https://steamhunters.com) achievement data into the Steam desktop client: how long a 100% takes, how hard each achievement is, and which ones you can miss.
 
 ![Game page with the Achievement Insights tile](docs/screenshots/game-page.png)
 
-What it adds:
+## What it adds
 
-- a tile on the game page (next to play time) with time to 100%, points, and a warning if anything is missable or unobtainable. Click it to open the game on SteamHunters. For games with DLC achievement sets it also shows how many sets you've finished
-- a box in the right column of the game page with the rest of the numbers
+### Game page
 
-  <img src="docs/screenshots/library-box.png" alt="Achievement Insights box on the library game page" width="500">
+- **A tile next to play time and achievements**: time to 100% (median or fastest), the game's points, and a warning when achievements are missable or unobtainable. For games with DLC or extra achievement sets it also shows how many sets you've finished ("1/3 sets complete · 47 left"). Click it to open the game on SteamHunters.
+- **A box above Steam's achievements** with the rest of the numbers: median and fastest 100%, achievement count, points, how many players perfected the game, and which achievements are missable or unobtainable.
 
-- the achievement badge + % next to each game in the library list. Half coloured if you finished some sets but not all
-- a "Time to 100%" section in Library Filters (also works in dynamic collections). It only knows about games whose page you've opened, since it doesn't fetch anything in bulk
+<img src="docs/screenshots/library-box.png" alt="Achievement Insights box on the library game page" width="500">
 
-<p>
-  <img src="docs/screenshots/library-badges.png" alt="Achievement badges in the library list, full and half colour" width="300">
-  <img src="docs/screenshots/library-filter.png" alt="Time to 100% section in Library Filters" width="420">
-</p>
+### Library list
 
-In the achievements window you get points and tags (Missable, Grind, Online...) under each achievement, an Insights switch to hide them, and a filter next to Steam's own one. Hidden achievements stay hidden until you click them.
+Steam's achievement badge and your percentage next to each game you've started. It turns gold at 100%, and it's half coloured when you've finished some achievement sets but not all.
 
-![Achievements window with points and tags](docs/screenshots/achievements-window.png)
+<img src="docs/screenshots/library-badges.png" alt="Achievement badges in the library list, full and half colour" width="300">
 
-| Insights filter                                               | Filtered to missable achievements                                                |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| ![Filter menu](docs/screenshots/achievements-filter-menu.png) | ![Only the 13 missable achievements](docs/screenshots/achievements-missable.png) |
+### Library Filters and dynamic collections
 
-The store page gets the same box, and the community achievements page gets the same chips.
+A **Time to 100%** section in Steam's Library Filters: Under 5h, 5–20h, 20–50h, 50h+, and 100% possible (no unobtainable achievements). It works anywhere Steam's filters do, so you can also use it in a dynamic collection, for example "Unplayed, under 5h to 100%", which keeps itself up to date.
+
+![Ticking "Under 5h" in Library Filters narrows the library to the quick games](docs/screenshots/library-filter.gif)
+
+It only knows games whose page you've opened at least once: the plugin never fetches your whole library from SteamHunters.
+
+### Achievements window
+
+Under each achievement: its SteamHunters points and tags (Missable, Unobtainable, Grind, Online, No hit...). The toolbar gets an **Insights** switch to hide them, and an **Insights** filter next to Steam's own one, to list only the missable achievements, the unobtainable or conditional ones, those with a given tag, or the hardest 10% by points. Hidden achievements keep their name and description hidden until you click them, as in Steam, but still show their points and tags, so you know a hidden one is missable without the spoiler.
+
+![The Insights switch and filter in Steam's achievements window](docs/screenshots/achievements.gif)
+
+### Store and community pages
+
+Store pages get the same box as the game page, and community achievement pages get the same points and tags.
 
 <p>
   <img src="docs/screenshots/store-box.png" alt="Achievement Insights box on a store page" width="340">
   <img src="docs/screenshots/community-chips.png" alt="Points and tag chips on the community achievements page" width="480">
 </p>
 
-Everything can be turned off individually in Millennium's plugin settings.
+## Settings
+
+Everything can be turned off on its own in the plugin's settings in Millennium, and changes apply straight away. Everything is on by default.
 
 <p>
   <img src="docs/screenshots/settings-1.png" alt="Settings: game page and library list" width="260">
   <img src="docs/screenshots/settings-2.png" alt="Settings: achievements window and web pages" width="260">
 </p>
 
-## Build and install
+| Section         | Setting                                          | What it does                                               |
+| --------------- | ------------------------------------------------ | ---------------------------------------------------------- |
+| Game page       | Achievement Insights tile                        | The tile next to play time                                 |
+|                 | Time to 100%, with Which time: Median or Fastest | The time on the tile                                       |
+|                 | Points                                           | The game's SteamHunters points on the tile                 |
+|                 | Missable and unobtainable warnings               | The ⚠ part of the tile                                     |
+|                 | Your achievement sets                            | "1/3 sets complete · 47 left", for games with several sets |
+|                 | Achievement Insights box                         | The box above Steam's achievements                         |
+| Library list    | Achievement badge                                | The badge next to games you've started                     |
+|                 | Percentage                                       | Your percentage next to the badge                          |
+|                 | Half-colour badge                                | Half colour when some sets are complete and others aren't  |
+|                 | Time to 100% filter                              | The section in Library Filters and dynamic collections     |
+| Achievements    | Details in the achievements window               | Points and tags under each achievement                     |
+|                 | Insights switch in the toolbar                   | Off: the details are always shown                          |
+|                 | Insights filter                                  | The filter next to Steam's own                             |
+|                 | Points chip, Tag chips                           | Which details to show (also used on community pages)       |
+| Steam web pages | Achievement Insights box on store pages          | The box on store pages                                     |
+|                 | Chips on community achievement pages             | Points and tags on community pages                         |
+|                 | Cached data: Clear                               | Forgets the saved data, so each game is fetched again      |
+
+## Install
+
+Achievement Insights isn't in Millennium's plugin list yet. Until it is, build it yourself:
 
 ```sh
 bun install
@@ -49,11 +81,26 @@ bun run build
 ln -s "$PWD" "${XDG_DATA_HOME:-$HOME/.local/share}/millennium/plugins/achievement-insights"
 ```
 
-Enable it in Millennium and restart Steam.
+On Windows, copy or link the folder into `millennium\plugins` inside your Steam folder instead. Then enable the plugin in Millennium and restart Steam.
 
-## Where the data comes from
+It needs the Steam desktop client with Millennium. Points and tags in the achievements window need Steam in English (see below).
 
-SteamHunters' JSON API (`/api/apps/{id}` and `/api/apps/{id}/achievements`). It's not documented, so it may break. The plugin only requests the game you're looking at, max one request per second, cached 6h in the backend and a week in the client. If it gets a 429/5xx it stops everything for a while (1 to 30 min, respects Retry-After).
+## Where the data comes from, and what it sends
+
+All the numbers come from SteamHunters' JSON API (`/api/apps/{id}` and `/api/apps/{id}/achievements`). The plugin sends only the app ID of the game you're looking at: no account name, Steam ID or library list.
+
+It's polite to SteamHunters: at most one request a second, only for the game you open, cached for 6 hours in the plugin's backend and a week in Steam. On a 429 or 5xx answer it pauses every request for 1 to 30 minutes (or as long as `Retry-After` says).
+
+## Known limitations
+
+- **Steam in English only, for the achievements window.** SteamHunters names achievements in English, and the plugin matches them by name, so with Steam in another language the points and tags don't appear there. The rest works in any language.
+- **The Time to 100% filter only knows games you've opened**, because it never fetches in bulk.
+- **Steam updates can break it.** The achievements window has no stable hooks, so a Steam update may hide the details there until the plugin is updated. Each part is independent, so the others keep working.
+- **The API is undocumented**, so SteamHunters may change it. When data is missing the plugin shows nothing rather than wrong numbers.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks and tests, and [AGENTS.md](AGENTS.md) for how the code is organised.
 
 ## Credits
 
@@ -61,6 +108,6 @@ Achievement Insights is a fan project. It is not made by or affiliated with Stea
 
 The Steam UI plumbing (play-bar mounting, Library Filters patch, request queue, settings panel) is adapted from [ProtonDB Library Badges](https://github.com/Yohlo/protondb-library-badges) by Yohlo, MIT licensed. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## License
+## Licence
 
 MIT
