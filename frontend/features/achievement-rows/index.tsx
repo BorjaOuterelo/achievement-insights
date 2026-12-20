@@ -54,6 +54,8 @@ interface FilterOption {
   test: (a: SteamHuntersAchievement) => boolean;
 }
 let activeFilter = 'all';
+// the game the menu is for: steam reuses the window (and our cloned dropdown) across games
+let menuList: SteamHuntersAchievement[] = [];
 let filterAppId: number | null = null;
 
 function filterOptions(list: SteamHuntersAchievement[]): Array<FilterOption & { count: number }> {
@@ -114,6 +116,7 @@ function ensureSwitch(doc: Document, template: HTMLElement): void {
 }
 
 function ensureFilter(doc: Document, win: HTMLElement, list: SteamHuntersAchievement[], onChange: () => void): void {
+  menuList = list;
   const options = filterOptions(list);
   const current = options.find((o) => o.key === activeFilter) ?? options[0];
   let box = win.querySelector<HTMLElement>('.' + FILTER_CLASS);
@@ -128,7 +131,7 @@ function ensureFilter(doc: Document, win: HTMLElement, list: SteamHuntersAchieve
       e.stopPropagation();
       showContextMenu(
         <Menu label="Insights">
-          {filterOptions(list).map((o) => (
+          {filterOptions(menuList).map((o) => (
             <MenuItem
               key={o.key}
               selected={o.key === activeFilter}
