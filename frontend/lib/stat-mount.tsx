@@ -21,6 +21,12 @@ const STYLE_ID = 'ach-insights-stat-styles';
 const CSS = `
 .ach-insights-icon { display: flex; align-items: center; justify-content: center; }
 .ach-insights-icon svg { width: 24px; height: 24px; }
+/* when the play bar is short of room (a narrow window, or a theme that caps each stat's width),
+   end the text with "..." instead of cutting it off: the tooltip has all of it */
+[data-ach-insights-order] > * { min-width: 0; }
+.ach-insights-tile-right { min-width: 0; max-width: 100%; overflow: hidden; }
+.ach-insights-tile-detail { max-width: 100%; box-sizing: border-box; }
+.ach-insights-tile-text { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 `;
 
 interface Mounted {

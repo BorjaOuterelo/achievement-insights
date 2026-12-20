@@ -106,10 +106,15 @@ export function InsightsTile({ appId, classes }: { appId: number; classes: StatC
         className={cn(classes.GameStatIcon, classes.PlaytimeIcon, 'ach-insights-icon')}
         dangerouslySetInnerHTML={{ __html: BADGE_SVG }}
       />
-      <div className={classes.GameStatRight}>
+      <div className={cn(classes.GameStatRight, 'ach-insights-tile-right')}>
         <div className={classes.PlayBarLabel}>Achievement Insights</div>
-        <div className={cn(classes.PlayBarDetailLabel, classes.LastPlayedInfo)} style={color ? { color } : undefined}>
-          {[text, warnings.length ? `⚠ ${warnings.join(', ')}` : ''].filter(Boolean).join(' · ') || 'Details hidden in settings'}
+        <div
+          className={cn(classes.PlayBarDetailLabel, classes.LastPlayedInfo, 'ach-insights-tile-detail')}
+          style={color ? { color } : undefined}
+        >
+          <span className="ach-insights-tile-text">
+            {[text, warnings.length ? `⚠ ${warnings.join(', ')}` : ''].filter(Boolean).join(' · ') || 'Details hidden in settings'}
+          </span>
         </div>
       </div>
     </div>
