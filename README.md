@@ -73,15 +73,16 @@ Everything can be turned off on its own in the plugin's settings in Millennium, 
 
 ## Install
 
-Achievement Insights isn't in Millennium's plugin list yet. Until it is:
+You need the Steam desktop client with [Millennium](https://steambrew.app) installed. Achievement Insights isn't in Millennium's plugin list yet. Until it is:
 
 1. Download `achievement-insights-<version>.zip` from the [latest release](https://github.com/BorjaOuterelo/achievement-insights/releases/latest).
-2. Extract it into Millennium's plugins folder: `~/.local/share/millennium/plugins` on Linux, or `millennium\plugins` inside your Steam folder on Windows. You should end up with an `achievement-insights` folder there.
-3. Enable the plugin in Millennium and restart Steam.
+2. In Steam, open Millennium's settings → Plugins → **Browse local files**. This opens the plugins folder (`~/.local/share/millennium/plugins` on Linux, `millennium\plugins` in your Steam folder on Windows).
+3. Extract the zip there, so you get an `achievement-insights` folder. If you extracted it somewhere else, copy the whole folder: it includes a hidden `.millennium` folder with the plugin's code.
+4. Enable **Achievement Insights** in the plugins list and restart Steam.
 
-To build it from source instead, see [CONTRIBUTING.md](CONTRIBUTING.md).
+To update, delete the `achievement-insights` folder and repeat with the newer zip. Installs from a zip don't update themselves.
 
-It needs the Steam desktop client with Millennium. Points and tags in the achievements window need Steam in English (see below).
+To build it from source instead, see [CONTRIBUTING.md](CONTRIBUTING.md). Points and tags in the achievements window need Steam in English (see below).
 
 ## Where the data comes from, and what it sends
 

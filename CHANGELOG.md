@@ -4,6 +4,10 @@ All notable changes to Achievement Insights are listed here. The format follows 
 
 ## [Unreleased]
 
+### Changed
+
+- The README's install steps use Millennium's **Browse local files** button and explain how to update a manual install.
+
 ## [0.1.3] - 2026-12-20
 
 ### Added
