@@ -80,6 +80,7 @@ Changes are tested in the real client, not only by type checks.
 - Millennium's plugin panels open with `Millennium.openQuickAccess({ plugin: '<id>' })` in SharedJSContext.
 - Plugin logs: `~/.local/share/Steam/logs/console-linux.txt` (look for `achievement-insights`).
 - Good test games: Shantae and the Pirate's Curse (345820) has 13 missable achievements. Team Fortress 2 (440) has 4 unobtainable ones. Vampire Crawlers (3265700) has several achievement sets, so it shows the half-colour badge.
+- If the screen locks, Steam stops rendering: the debug port stops answering and a fresh start never shows its UI, until the session is unlocked. For long unattended tests, keep the screen from locking first (on KDE, `kde-inhibit --screenSaver`).
 - Don't click links that open the user's browser, and don't drive Steam while the user is using it.
 
 ## Rules
