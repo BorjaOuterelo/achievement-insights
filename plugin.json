@@ -3,6 +3,6 @@
   "name": "achievement-insights",
   "common_name": "Achievement Insights",
   "description": "SteamHunters achievement data in Steam: time to 100%, points, missable and unobtainable achievements, in the library, the achievements window and on store pages.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "backendType": "lua"
 }
