@@ -36,23 +36,16 @@ interface SteamAchievement {
   bHidden: boolean;
 }
 declare const SteamClient: { Apps: { GetMyAchievementsForApp(appId: string): Promise<unknown> } };
-const steamAchievements = new Map<number, Promise<SteamAchievement[]>>();
-function getSteamAchievements(appId: number): Promise<SteamAchievement[]> {
-  let p = steamAchievements.get(appId);
-  if (!p) {
-    p = SteamClient.Apps.GetMyAchievementsForApp(String(appId))
-      .then((r) => {
-        const d = (typeof r === 'string' ? JSON.parse(r) : r) as { data?: { rgAchievements?: SteamAchievement[] } };
-        return d?.data?.rgAchievements ?? [];
-      })
-      .catch((e) => {
-        log('GetMyAchievementsForApp failed', e);
-        steamAchievements.delete(appId);
-        return [];
-      });
-    steamAchievements.set(appId, p);
+// not cached: it's a local call, and a cache would miss achievements unlocked since
+async function getSteamAchievements(appId: number): Promise<SteamAchievement[]> {
+  try {
+    const r = await SteamClient.Apps.GetMyAchievementsForApp(String(appId));
+    const d = (typeof r === 'string' ? JSON.parse(r) : r) as { data?: { rgAchievements?: SteamAchievement[] } };
+    return d?.data?.rgAchievements ?? [];
+  } catch (e) {
+    log('GetMyAchievementsForApp failed', e);
+    return [];
   }
-  return p;
 }
 
 interface FilterOption {
@@ -167,6 +160,8 @@ function steamList(win: HTMLElement): HTMLElement | null {
 }
 
 let rendered: { key: string; appId: number } | null = null;
+// measured while steam's list is visible; once it's hidden every width reads 0
+let dateIndex = -1;
 
 // e.g. "Locked achievements (26)"
 function steamHeader(list: HTMLElement): HTMLElement | null {
@@ -198,7 +193,27 @@ function buildHeader(template: HTMLElement | null, text: string, doc: Document):
   return h;
 }
 
-function buildRow(template: HTMLElement, s: SteamAchievement, sh: SteamHuntersAchievement | undefined, doc: Document): HTMLElement {
+const textLeaves = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll<HTMLElement>('*')).filter((e) => e.childElementCount === 0 && !e.closest('.' + CHIPS_CLASS));
+
+// unlock date: last visible text leaf in the template (steam has some 0-width hidden ones)
+function dateLeafIndex(template: HTMLElement): number {
+  const title = template.querySelector<HTMLElement>(`[${TITLE_ATTR}]`);
+  const desc = title?.parentElement?.nextElementSibling;
+  let index = -1;
+  textLeaves(template).forEach((e, i) => {
+    if (e !== title && e !== desc && e.tagName !== 'IMG' && e.textContent?.trim() && e.getBoundingClientRect().width > 0) index = i;
+  });
+  return index;
+}
+
+function buildRow(
+  template: HTMLElement,
+  dateIndex: number,
+  s: SteamAchievement,
+  sh: SteamHuntersAchievement | undefined,
+  doc: Document,
+): HTMLElement {
   const row = template.cloneNode(true) as HTMLElement;
   row.querySelectorAll('.' + CHIPS_CLASS).forEach((c) => c.remove());
   const secret = s.bHidden && !s.bAchieved;
@@ -222,17 +237,7 @@ function buildRow(template: HTMLElement, s: SteamAchievement, sh: SteamHuntersAc
   }
   const img = row.querySelector('img');
   if (img) img.src = s.strImage;
-  // unlock date: last visible text leaf in the template (steam has some 0-width hidden ones)
-  const leaves = (root: HTMLElement) =>
-    Array.from(root.querySelectorAll<HTMLElement>('*')).filter((e) => e.childElementCount === 0 && !e.closest('.' + CHIPS_CLASS));
-  const tLeaves = leaves(template);
-  const tTitle = template.querySelector<HTMLElement>(`[${TITLE_ATTR}]`);
-  const tDesc = tTitle?.parentElement?.nextElementSibling;
-  let dateIndex = -1;
-  tLeaves.forEach((e, i) => {
-    if (e !== tTitle && e !== tDesc && e.textContent?.trim() && e.getBoundingClientRect().width > 0 && e.tagName !== 'IMG') dateIndex = i;
-  });
-  const date = dateIndex >= 0 ? leaves(row)[dateIndex] : undefined;
+  const date = dateIndex >= 0 ? textLeaves(row)[dateIndex] : undefined;
   if (date) {
     date.textContent = s.bAchieved
       ? `Unlocked ${new Date(s.rtUnlocked * 1000).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}`
@@ -261,6 +266,7 @@ async function applyFilterView(doc: Document, win: HTMLElement, list: SteamHunte
   rendered = { key: opt.key, appId };
 
   const steam = await getSteamAchievements(appId);
+  if (rendered?.key !== opt.key || rendered.appId !== appId) return;
   const byApi = new Map(list.map((a) => [a.apiName, a]));
   const matches = steam.filter((s) => {
     const sh = byApi.get(s.strID);
@@ -272,12 +278,13 @@ async function applyFilterView(doc: Document, win: HTMLElement, list: SteamHunte
   const box = doc.createElement('div');
   box.className = FILTERED_CLASS;
   const headerTemplate = steamHeader(list0);
+  if (!hidden) dateIndex = dateLeafIndex(template);
   const header = (text: string) => box.appendChild(buildHeader(headerTemplate, text, doc));
   if (!matches.length) header('No achievements match this filter');
   if (unlocked.length) header(`Unlocked achievements (${unlocked.length})`.toUpperCase());
-  for (const s of unlocked) box.appendChild(buildRow(template, s, byApi.get(s.strID), doc));
+  for (const s of unlocked) box.appendChild(buildRow(template, dateIndex, s, byApi.get(s.strID), doc));
   if (locked.length) header(`Locked achievements (${locked.length})`.toUpperCase());
-  for (const s of locked) box.appendChild(buildRow(template, s, byApi.get(s.strID), doc));
+  for (const s of locked) box.appendChild(buildRow(template, dateIndex, s, byApi.get(s.strID), doc));
 
   win.querySelector('.' + FILTERED_CLASS)?.remove();
   list0.classList.add(HIDDEN_LIST_CLASS);
