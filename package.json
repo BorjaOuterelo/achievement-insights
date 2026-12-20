@@ -11,8 +11,8 @@
     "format": "prettier --write . && stylua backend",
     "format:check": "prettier --check . && stylua --check backend",
     "typecheck": "tsc --noEmit -p frontend && tsc --noEmit -p webkit && tsc --noEmit -p tests",
-    "check": "bun run format:check && bun run typecheck && luac -p backend/main.lua && luacheck --no-color backend",
-    "test": "bun test"
+    "check": "bun run format:check && bun run typecheck && luac -p backend/main.lua && luacheck --no-color backend tests",
+    "test": "bun test && lua tests/backend_test.lua"
   },
   "dependencies": {
     "@steambrew/client": "^5.5.3",
