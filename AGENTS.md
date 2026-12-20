@@ -10,13 +10,14 @@ bun run build                  # millennium-ttc prod build -> .millennium/Dist (
 bun run dev                    # dev build
 bun run format                 # Prettier (TS, Markdown, imports sorted) + StyLua (Lua)
 bun run check                  # format check, both typechecks, luac syntax check, luacheck
+bun run test                   # bun test (tests/*.test.ts) + lua tests/backend_test.lua
 ```
 
 `luacheck` is a system tool: `yay -S luacheck` (config in `.luacheckrc`).
 
 Formatting is set by `.prettierrc.json`, `stylua.toml` and `.editorconfig`; run `bun run format` instead of formatting by hand.
 
-There are no automated tests. Before calling a change done, run `bun run check` and the build, then check the change in Steam (see "Testing in Steam"). If you can't test in Steam, say so rather than claiming a UI change works.
+Unit tests cover the logic (queue, parsing, chips, settings, backend brake); `tests/setup.ts` stands in for Steam. CI (`.github/workflows/ci.yml`) runs check, test and build on every push. The tests can't see Steam's UI, so before calling a change done, run `bun run check`, `bun run test` and the build, then check the change in Steam (see "Testing in Steam"). If you can't test in Steam, say so rather than claiming a UI change works.
 
 Install for development by symlinking the repo into Millennium's plugins folder, then enable the plugin and restart Steam:
 
