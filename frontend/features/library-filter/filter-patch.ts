@@ -29,6 +29,9 @@ export const TIME_BUCKETS = [
 ] as const;
 export const POSSIBLE_OPTION = 1;
 
+/** The filter option (1-based) for a time to 100%, in minutes. */
+export const timeBucket = (minutes: number) => TIME_BUCKETS.findIndex((b) => minutes < b.max) + 1;
+
 export function ensureGroups(filter: AppFilter): boolean {
   const groups = filter.m_filterSpec?.filterGroups;
   if (!groups) return false;
@@ -90,8 +93,7 @@ function passes(filter: AppFilter, app: AppOverview): boolean {
   if (timeOptions.length) {
     const minutes = getSettings().timeMode === 'fastest' ? data.fastestMinutes : data.medianMinutes;
     if (minutes === null) return false;
-    const bucket = TIME_BUCKETS.findIndex((b) => minutes < b.max) + 1;
-    if (!timeOptions.includes(bucket)) return false;
+    if (!timeOptions.includes(timeBucket(minutes))) return false;
   }
   return true;
 }
