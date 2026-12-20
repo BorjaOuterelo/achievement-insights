@@ -1,17 +1,20 @@
 import { Menu, MenuItem, showContextMenu } from '@steambrew/client';
-import { getLibraryPath, libraryAppIdFromPath } from '../../lib/steam';
+
 import { CHIPS_CLASS, CHIPS_CSS, chipsFor, enrichTitles } from '../../../shared/achievement-chips';
-import { SteamHuntersAchievement, Obtainability, TAG_NAMES, achievements, onDataUpdate } from '../../stores/steamhunters';
+import { getLibraryPath, libraryAppIdFromPath } from '../../lib/steam';
 import { getSettings, setSetting, subscribeSettings } from '../../stores/settings';
-import { injectStyles, observeThrottled } from '../../utils/dom';
+import { achievements, Obtainability, onDataUpdate, SteamHuntersAchievement, TAG_NAMES } from '../../stores/steamhunters';
 import { log } from '../../utils';
+import { injectStyles, observeThrottled } from '../../utils/dom';
 
 // The new (nov 2026) achievements window isn't in the class module table so
 // there's nothing to hook. Everything here is matching on title text and cloning
 // steam's own elements (switch, dropdown, rows, headers). Fragile, but it works.
 
 const STYLE_ID = 'ach-insights-row-styles';
-const CSS = CHIPS_CSS + `
+const CSS =
+  CHIPS_CSS +
+  `
 .ach-insights-hidden-list { display: none !important; }
 .ach-insights-filtered { display: flex; flex-direction: column; }
 .ach-insights-locked img { filter: grayscale(1) brightness(.7); }
@@ -70,11 +73,15 @@ function filterOptions(list: SteamHuntersAchievement[]): Array<FilterOption & { 
   const sorted = list.map((a) => a.points).sort((x, y) => y - x);
   const cut = sorted[Math.max(0, Math.floor(sorted.length / 10) - 1)] ?? Infinity;
   opts.push({ key: 'rare', label: 'Hardest 10% (points)', test: (a) => a.points >= cut });
-  return opts.map((o) => ({ ...o, count: o.key === 'all' ? list.length : list.filter(o.test).length })).filter((o) => o.key === 'all' || o.count > 0);
+  return opts
+    .map((o) => ({ ...o, count: o.key === 'all' ? list.length : list.filter(o.test).length }))
+    .filter((o) => o.key === 'all' || o.count > 0);
 }
 
 const steamSwitches = (doc: Document): HTMLElement[] =>
-  Array.from(doc.querySelectorAll<HTMLElement>('[role="switch"]')).filter((el) => !el.closest('.' + SWITCH_GROUP_CLASS) && el.previousElementSibling?.tagName === 'SPAN');
+  Array.from(doc.querySelectorAll<HTMLElement>('[role="switch"]')).filter(
+    (el) => !el.closest('.' + SWITCH_GROUP_CLASS) && el.previousElementSibling?.tagName === 'SPAN',
+  );
 
 // walk up from the toolbar until we hit something containing achievement names
 function findWindow(toolbarSwitch: HTMLElement, names: string[]): HTMLElement | null {
@@ -216,7 +223,8 @@ function buildRow(template: HTMLElement, s: SteamAchievement, sh: SteamHuntersAc
   const img = row.querySelector('img');
   if (img) img.src = s.strImage;
   // unlock date: last visible text leaf in the template (steam has some 0-width hidden ones)
-  const leaves = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>('*')).filter((e) => e.childElementCount === 0 && !e.closest('.' + CHIPS_CLASS));
+  const leaves = (root: HTMLElement) =>
+    Array.from(root.querySelectorAll<HTMLElement>('*')).filter((e) => e.childElementCount === 0 && !e.closest('.' + CHIPS_CLASS));
   const tLeaves = leaves(template);
   const tTitle = template.querySelector<HTMLElement>(`[${TITLE_ATTR}]`);
   const tDesc = tTitle?.parentElement?.nextElementSibling;
@@ -307,7 +315,10 @@ export function initAchievementRows(doc: Document): () => void {
     }
     if (!list?.length) return;
 
-    const win = findWindow(switches[0], list.slice(0, 50).map((a) => a.name));
+    const win = findWindow(
+      switches[0],
+      list.slice(0, 50).map((a) => a.name),
+    );
     if (!win) return;
 
     const settings = getSettings();

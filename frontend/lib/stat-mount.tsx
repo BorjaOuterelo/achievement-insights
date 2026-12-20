@@ -1,7 +1,8 @@
 import React from 'react';
-import { ReactRoot, classModuleFinder, getLibraryPath, libraryAppIdFromPath, mountReact } from './steam';
+
 import { subscribeSettings } from '../stores/settings';
 import { injectStyles, observeThrottled } from '../utils/dom';
+import { classModuleFinder, getLibraryPath, libraryAppIdFromPath, mountReact, ReactRoot } from './steam';
 
 export const statClasses = classModuleFinder(
   'GameStat',
@@ -29,7 +30,12 @@ interface Mounted {
 }
 
 // `order` keeps several of our stats in a stable order when more than one is mounted
-export function initStatMount(doc: Document, enabled: () => boolean, order: number, render: (appId: number, classes: StatClasses) => React.ReactNode): () => void {
+export function initStatMount(
+  doc: Document,
+  enabled: () => boolean,
+  order: number,
+  render: (appId: number, classes: StatClasses) => React.ReactNode,
+): () => void {
   const mounts = new Map<Element, Mounted>();
 
   const unmount = (section: Element) => {

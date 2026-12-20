@@ -22,9 +22,13 @@ local function limited_body()
 end
 
 local function header(response, name)
-    if type(response.headers) ~= "table" then return nil end
+    if type(response.headers) ~= "table" then
+        return nil
+    end
     for k, v in pairs(response.headers) do
-        if type(k) == "string" and k:lower() == name then return v end
+        if type(k) == "string" and k:lower() == name then
+            return v
+        end
     end
 end
 
@@ -50,15 +54,21 @@ end
 
 local function valid_app_id(appId)
     appId = tostring(appId)
-    if appId:match("^%d+$") then return appId end
+    if appId:match("^%d+$") then
+        return appId
+    end
     logger:error("bad appId: " .. appId)
 end
 
 local function fetch(key, url)
     local hit = cached(key)
-    if hit then return hit end
+    if hit then
+        return hit
+    end
 
-    if os.time() < blocked_until then return limited_body() end
+    if os.time() < blocked_until then
+        return limited_body()
+    end
 
     local ok, response = pcall(http.get, url, { timeout = 15, headers = HEADERS })
     if not ok or not response then
@@ -70,7 +80,9 @@ local function fetch(key, url)
         backoff = MIN_BACKOFF
         return store(key, response.body)
     end
-    if response.status == 404 then return store(key, NOT_FOUND_BODY) end
+    if response.status == 404 then
+        return store(key, NOT_FOUND_BODY)
+    end
     if response.status == 429 or (tonumber(response.status) or 0) >= 500 then
         local wait = math.max(backoff, tonumber(header(response, "retry-after")) or 0)
         blocked_until = os.time() + wait
@@ -85,13 +97,17 @@ end
 
 function insights_get_app(appId)
     appId = valid_app_id(appId)
-    if not appId then return ERROR_BODY end
+    if not appId then
+        return ERROR_BODY
+    end
     return fetch("app:" .. appId, "https://steamhunters.com/api/apps/" .. appId)
 end
 
 function insights_get_achievements(appId)
     appId = valid_app_id(appId)
-    if not appId then return ERROR_BODY end
+    if not appId then
+        return ERROR_BODY
+    end
     return fetch("ach:" .. appId, "https://steamhunters.com/api/apps/" .. appId .. "/achievements")
 end
 

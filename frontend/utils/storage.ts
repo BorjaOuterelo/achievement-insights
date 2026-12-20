@@ -12,9 +12,15 @@ export function readJson<T>(key: string): T | undefined {
 }
 
 export function writeJson(key: string, value: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { log(key, e); }
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {
+    log(key, e);
+  }
 }
 
 export function removeKey(key: string) {
-  try { localStorage.removeItem(key); } catch {}
+  try {
+    localStorage.removeItem(key);
+  } catch {}
 }

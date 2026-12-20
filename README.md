@@ -10,6 +10,7 @@ What it adds:
 - a box in the right column of the game page with the rest of the numbers
 
   <img src="docs/screenshots/library-box.png" alt="Achievement Insights box on the library game page" width="500">
+
 - the achievement badge + % next to each game in the library list. Half coloured if you finished some sets but not all
 - a "Time to 100%" section in Library Filters (also works in dynamic collections). It only knows about games whose page you've opened, since it doesn't fetch anything in bulk
 
@@ -22,8 +23,8 @@ In the achievements window you get points and tags (Missable, Grind, Online...) 
 
 ![Achievements window with points and tags](docs/screenshots/achievements-window.png)
 
-| Insights filter | Filtered to missable achievements |
-|---|---|
+| Insights filter                                               | Filtered to missable achievements                                                |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | ![Filter menu](docs/screenshots/achievements-filter-menu.png) | ![Only the 13 missable achievements](docs/screenshots/achievements-missable.png) |
 
 The store page gets the same box, and the community achievements page gets the same chips.

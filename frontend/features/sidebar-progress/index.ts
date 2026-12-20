@@ -1,9 +1,9 @@
-import { classModuleFinder, findAppIdFromElement, isSteamApp } from '../../lib/steam';
+import { PALETTE } from '../../../shared/palette';
+import { BADGE_PATHS } from '../../lib/achievement-icon';
 import { getProgress } from '../../lib/progress';
+import { classModuleFinder, findAppIdFromElement, isSteamApp } from '../../lib/steam';
 import { getSettings, subscribeSettings } from '../../stores/settings';
 import { injectStyles, observeThrottled } from '../../utils/dom';
-import { BADGE_PATHS } from '../../lib/achievement-icon';
-import { PALETTE } from '../../../shared/palette';
 
 // only uses steam's local progress cache, no network
 const STYLE_ID = 'ach-insights-sidebar-styles';
@@ -49,7 +49,11 @@ function label(appId: number): { text: string; done: boolean; half: boolean } | 
   if (!p || p.total === 0 || p.unlocked === 0) return null;
   const s = getSettings();
   if (p.allUnlocked) return { text: '', done: true, half: false };
-  return { text: s.sidebarPercent ? `${Math.floor(p.percentage)}%` : '', done: false, half: s.sidebarHalf && p.setsTotal > 1 && p.setsCompleted > 0 };
+  return {
+    text: s.sidebarPercent ? `${Math.floor(p.percentage)}%` : '',
+    done: false,
+    half: s.sidebarHalf && p.setsTotal > 1 && p.setsCompleted > 0,
+  };
 }
 
 function decorate(row: HTMLElement, force: boolean): void {

@@ -1,15 +1,24 @@
-import { AppFilter, ReactRoot, classModuleFinder, findFiberProps, getUIStore, mountReact } from '../../lib/steam';
-import { onDataUpdate } from '../../stores/steamhunters';
+import { AppFilter, classModuleFinder, findFiberProps, getUIStore, mountReact, ReactRoot } from '../../lib/steam';
 import { getSettings, subscribeSettings } from '../../stores/settings';
-import { injectStyles, observeThrottled } from '../../utils/dom';
+import { onDataUpdate } from '../../stores/steamhunters';
 import { log } from '../../utils';
+import { injectStyles, observeThrottled } from '../../utils/dom';
 import { BucketProps, InsightsBucket, PanelClasses } from './components/insights-bucket';
 import { clearSelection, deactivateFilterPatch, ensureGroups, installFilterPatch, rematchLibrary } from './filter-patch';
 import { FILTER_STYLE_ID, filterCss } from './styles';
 
 const HOST_CLASS = 'ach-insights-bucket-host';
 
-const panelClasses = classModuleFinder('Container', 'WideFormat', 'FilterArea', 'FilterBucket', 'FilterBucketLabel', 'FilterBucketBoxes', 'Row', 'Checkbox');
+const panelClasses = classModuleFinder(
+  'Container',
+  'WideFormat',
+  'FilterArea',
+  'FilterBucket',
+  'FilterBucketLabel',
+  'FilterBucketBoxes',
+  'Row',
+  'Checkbox',
+);
 
 type PanelProps = Pick<BucketProps, 'appFilter' | 'fnOnChange'>;
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { DialogCheckbox, Focusable } from '@steambrew/client';
+
 import { getTooltip } from '../../../components/tooltip';
 import { AppFilter } from '../../../lib/steam';
 import { cn } from '../../../utils';

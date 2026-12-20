@@ -1,15 +1,22 @@
 import { DialogButton } from '@steambrew/client';
-import { BOX_TITLE, BoxData, boxCss, boxNotes, boxRows } from '../../../shared/insights-box';
-import { useStore } from '../../hooks/use-store';
-import { ReactRoot, classModuleFinder, getLibraryPath, libraryAppIdFromPath, mountReact, openSteamHunters } from '../../lib/steam';
-import { getSettings, subscribeSettings } from '../../stores/settings';
-import { AppResult, Obtainability, SteamHuntersAchievement, TAG_MISSABLE, achievements, apps } from '../../stores/steamhunters';
-import { cn } from '../../utils';
+
+import { BOX_TITLE, boxCss, BoxData, boxNotes, boxRows } from '../../../shared/insights-box';
 import { PALETTE } from '../../../shared/palette';
+import { useStore } from '../../hooks/use-store';
+import { classModuleFinder, getLibraryPath, libraryAppIdFromPath, mountReact, openSteamHunters, ReactRoot } from '../../lib/steam';
+import { getSettings, subscribeSettings } from '../../stores/settings';
+import { achievements, AppResult, apps, Obtainability, SteamHuntersAchievement, TAG_MISSABLE } from '../../stores/steamhunters';
+import { cn } from '../../utils';
 import { injectStyles, observeThrottled } from '../../utils/dom';
 
 const columnClasses = classModuleFinder('ColumnContainer', 'LeftColumn', 'RightColumn', 'SeekTarget');
-const sectionClasses = classModuleFinder('AppDetailsSection', 'AppDetailsSectionContainer', 'RightColumnSection', 'AppDetailsSectionHasLabel', 'Body');
+const sectionClasses = classModuleFinder(
+  'AppDetailsSection',
+  'AppDetailsSectionContainer',
+  'RightColumnSection',
+  'AppDetailsSectionHasLabel',
+  'Body',
+);
 const headerClasses = classModuleFinder('SectionHeader', 'PadLeft', 'ShowBoxed', 'Label', 'LabelText');
 
 const HOST_CLASS = 'ach-insights-library-box';
@@ -30,7 +37,9 @@ function boxData(app: AppResult, list: SteamHuntersAchievement[] | null | undefi
     playersStarted: app.playersStarted,
     playersPerfected: app.playersPerfected,
     unobtainableCount: app.unobtainableCount,
-    missable: (list ?? []).filter((a) => a.tagIds.includes(TAG_MISSABLE) && a.obtainability !== Obtainability.Unobtainable).map((a) => a.name),
+    missable: (list ?? [])
+      .filter((a) => a.tagIds.includes(TAG_MISSABLE) && a.obtainability !== Obtainability.Unobtainable)
+      .map((a) => a.name),
   };
 }
 

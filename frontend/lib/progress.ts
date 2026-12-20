@@ -35,7 +35,11 @@ export function getProgress(appId: number, fetchMissing = true): Progress | null
   const raw = cache?.m_achievementProgress?.mapCache?.get(appId);
   if (!raw) {
     if (!fetchMissing) return null;
-    try { cache?.QueueCacheUpdate?.(appId); } catch (e) { log(e); }
+    try {
+      cache?.QueueCacheUpdate?.(appId);
+    } catch (e) {
+      log(e);
+    }
     return null;
   }
   const total = raw.total ?? 0;

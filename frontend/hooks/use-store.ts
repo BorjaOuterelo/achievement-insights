@@ -1,4 +1,5 @@
 import React from 'react';
+
 import { onDataUpdate } from '../stores/steamhunters';
 
 export function useStore<T>(store: { cached(id: number): T | undefined; request(id: number): Promise<T | null> }, appId: number) {

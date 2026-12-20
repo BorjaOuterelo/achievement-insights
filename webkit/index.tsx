@@ -3,7 +3,8 @@
  * Runs inside the web pages, not the client, so no React and no localStorage settings.
  */
 import { callable } from '@steambrew/webkit';
-import { CHIPS_CSS, Obtainability, TAG_MISSABLE, enrichTitles } from '../shared/achievement-chips';
+
+import { CHIPS_CSS, enrichTitles, Obtainability, TAG_MISSABLE } from '../shared/achievement-chips';
 import { BOX_LINK_TEXT, BOX_TITLE, boxCss, boxNotes, boxRows, steamHuntersUrl } from '../shared/insights-box';
 
 const getApp = callable<[{ appId: string }], string>('insights_get_app');
@@ -102,7 +103,9 @@ function renderStore(box: HTMLElement, appId: string, app: any, list: ApiAchieve
     missable: list.filter((a) => a.tagIds?.includes(TAG_MISSABLE) && a.obtainability !== Obtainability.Unobtainable).map((a) => a.name),
   };
   const rows = boxRows(data).map(([k, v]) => `<div class="ach-insights-box-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`);
-  const notes = boxNotes(data).map((n) => `<div class="ach-insights-box-${n.kind}"${n.title ? ` title="${esc(n.title)}"` : ''}>${esc(n.text)}</div>`);
+  const notes = boxNotes(data).map(
+    (n) => `<div class="ach-insights-box-${n.kind}"${n.title ? ` title="${esc(n.title)}"` : ''}>${esc(n.text)}</div>`,
+  );
   box.innerHTML = head + rows.join('') + notes.join('') + foot;
 }
 

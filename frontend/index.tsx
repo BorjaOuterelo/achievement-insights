@@ -1,10 +1,11 @@
-import { IconsModule, Millennium, definePlugin } from '@steambrew/client';
-import { initBadge } from './features/badge';
-import { initLibraryFilter } from './features/library-filter';
+import { definePlugin, IconsModule, Millennium } from '@steambrew/client';
+
 import { initAchievementRows } from './features/achievement-rows';
-import { initSidebarProgress } from './features/sidebar-progress';
+import { initBadge } from './features/badge';
 import { initLibraryBox } from './features/library-box';
+import { initLibraryFilter } from './features/library-filter';
 import { SettingsPanel } from './features/settings/components/settings-panel';
+import { initSidebarProgress } from './features/sidebar-progress';
 import { PopupContext } from './lib/steam';
 import { pushSettingsToBackend } from './stores/settings';
 import { log } from './utils';
@@ -39,7 +40,11 @@ function attach(ctx: PopupContext) {
 function detachAll() {
   for (const stops of teardowns.values())
     for (const stop of stops) {
-      try { stop(); } catch (e) { log(e); }
+      try {
+        stop();
+      } catch (e) {
+        log(e);
+      }
     }
   teardowns.clear();
 }

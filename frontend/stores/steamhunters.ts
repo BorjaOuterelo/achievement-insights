@@ -1,4 +1,5 @@
 import { callable } from '@steambrew/client';
+
 import type { Obtainability } from '../../shared/achievement-chips';
 import { isSteamApp } from '../lib/steam';
 import { log } from '../utils';
@@ -41,7 +42,10 @@ export interface SteamHuntersAchievement {
 }
 
 type Kind = 'app' | 'ach';
-interface Stored<T> { ts: number; data: T }
+interface Stored<T> {
+  ts: number;
+  data: T;
+}
 type Listener = (appId: number) => void;
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
@@ -134,7 +138,12 @@ const scheduler = (() => {
   };
 })();
 
-function createStore<T>(kind: Kind, backend: (args: { appId: string }) => Promise<string>, parse: (raw: unknown) => T, ttl: (v: T) => number) {
+function createStore<T>(
+  kind: Kind,
+  backend: (args: { appId: string }) => Promise<string>,
+  parse: (raw: unknown) => T,
+  ttl: (v: T) => number,
+) {
   const memory = new Map<number, T>();
   const failedAt = new Map<number, number>();
   const pending = new Map<number, Promise<T | null>>();
@@ -219,7 +228,11 @@ function createStore<T>(kind: Kind, backend: (args: { appId: string }) => Promis
 const listeners = new Set<Listener>();
 function notify(appId: number) {
   for (const l of listeners) {
-    try { l(appId); } catch (e) { log(e); }
+    try {
+      l(appId);
+    } catch (e) {
+      log(e);
+    }
   }
 }
 
@@ -237,4 +250,3 @@ export async function clearDataCache() {
   achievements.clear();
   await backendClearCache().catch(log);
 }
-

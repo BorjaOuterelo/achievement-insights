@@ -63,8 +63,7 @@ export const getCollectionStore = () => window.collectionStore;
 export const isSteamApp = (appId: unknown): appId is number =>
   typeof appId === 'number' && Number.isInteger(appId) && appId > 0 && appId < 0x80000000;
 
-export const isRatable = (app: AppOverview | undefined): app is AppOverview =>
-  !!app && isSteamApp(app.appid) && !app.BIsModOrShortcut?.();
+export const isRatable = (app: AppOverview | undefined): app is AppOverview => !!app && isSteamApp(app.appid) && !app.BIsModOrShortcut?.();
 
 export const getLibraryPath = () => window.MainWindowBrowserManager?.m_lastLocation?.pathname ?? null;
 

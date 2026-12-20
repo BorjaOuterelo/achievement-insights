@@ -1,15 +1,23 @@
+import React from 'react';
+
+import { PALETTE } from '../../../../shared/palette';
 import { getTooltip } from '../../../components/tooltip';
-import { useSettings } from '../../../stores/settings';
+import { useStore } from '../../../hooks/use-store';
+import { BADGE_SVG } from '../../../lib/achievement-icon';
+import { getProgress, Progress } from '../../../lib/progress';
 import { StatClasses } from '../../../lib/stat-mount';
 import { openSteamHunters } from '../../../lib/steam';
-import { useStore } from '../../../hooks/use-store';
-import { AppResult, SteamHuntersAchievement, Obtainability, TAG_MISSABLE, achievements, apps, formatMinutes } from '../../../stores/steamhunters';
-import { Progress, getProgress } from '../../../lib/progress';
-import { Settings } from '../../../stores/settings';
+import { Settings, useSettings } from '../../../stores/settings';
+import {
+  achievements,
+  AppResult,
+  apps,
+  formatMinutes,
+  Obtainability,
+  SteamHuntersAchievement,
+  TAG_MISSABLE,
+} from '../../../stores/steamhunters';
 import { cn } from '../../../utils';
-import React from 'react';
-import { PALETTE } from '../../../../shared/palette';
-import { BADGE_SVG } from '../../../lib/achievement-icon';
 
 const MUTED = PALETTE.muted;
 const WARN = PALETTE.warn;
@@ -30,9 +38,20 @@ function progressText(p: Progress | null): string | null {
   return `${p.setsCompleted}/${p.setsTotal} sets complete · ${p.total - p.unlocked} left`;
 }
 
-export function summarize(app: AppResult | null | undefined, list: SteamHuntersAchievement[] | null | undefined, s: TileSettings, progress: Progress | null = null): Summary {
+export function summarize(
+  app: AppResult | null | undefined,
+  list: SteamHuntersAchievement[] | null | undefined,
+  s: TileSettings,
+  progress: Progress | null = null,
+): Summary {
   if (app === undefined) return { text: '...', color: MUTED, tip: 'Loading...', warnings: [] };
-  if (app === null) return { text: 'Unavailable', color: MUTED, tip: 'Data is unavailable right now. Click to open the game on SteamHunters.', warnings: [] };
+  if (app === null)
+    return {
+      text: 'Unavailable',
+      color: MUTED,
+      tip: 'Data is unavailable right now. Click to open the game on SteamHunters.',
+      warnings: [],
+    };
   if (!app.found) return { text: 'No data', color: MUTED, tip: 'No data for this game yet.', warnings: [] };
   if (!app.achievementCount) return { text: 'No achievements', color: MUTED, tip: 'This game has no achievements.', warnings: [] };
 
@@ -85,8 +104,16 @@ export function InsightsTile({ appId, classes }: { appId: number; classes: StatC
   const { text, color, tip, warnings } = summarize(app, list, settings, progress);
   const Tooltip = getTooltip();
   const body = (
-    <div className={cn(classes.GameStat, classes.LastPlayed, 'Panel')} style={{ cursor: 'pointer' }} title={Tooltip ? undefined : tip} onClick={() => openSteamHunters(appId)}>
-      <div className={cn(classes.GameStatIcon, classes.PlaytimeIcon, 'ach-insights-icon')} dangerouslySetInnerHTML={{ __html: BADGE_SVG }} />
+    <div
+      className={cn(classes.GameStat, classes.LastPlayed, 'Panel')}
+      style={{ cursor: 'pointer' }}
+      title={Tooltip ? undefined : tip}
+      onClick={() => openSteamHunters(appId)}
+    >
+      <div
+        className={cn(classes.GameStatIcon, classes.PlaytimeIcon, 'ach-insights-icon')}
+        dangerouslySetInnerHTML={{ __html: BADGE_SVG }}
+      />
       <div className={classes.GameStatRight}>
         <div className={classes.PlayBarLabel}>Achievement Insights</div>
         <div className={cn(classes.PlayBarDetailLabel, classes.LastPlayedInfo)} style={color ? { color } : undefined}>

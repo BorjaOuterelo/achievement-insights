@@ -9,11 +9,30 @@ export enum Obtainability {
 
 // steamhunters tag ids. 16 doesn't exist (removed on their side?)
 export const TAG_NAMES: Record<number, string> = {
-  1: 'Missable', 2: 'Multiplayer', 3: 'Main storyline', 4: 'Difficulty specific', 5: 'Difficulty stackable',
-  6: 'Time/date specific', 7: 'Play with developer', 8: 'Completion', 9: 'Collectible', 10: 'Online',
-  11: 'Speedrun', 12: 'Viral', 13: 'Choice dependent', 14: 'Grind', 15: 'Third-party server',
-  17: 'Steamworks game server', 18: 'Startup', 19: 'In-app purchase', 20: 'Luck based', 21: 'Idle',
-  22: 'No hit', 23: 'Stackable', 24: 'Session host', 25: 'Requires file modification',
+  1: 'Missable',
+  2: 'Multiplayer',
+  3: 'Main storyline',
+  4: 'Difficulty specific',
+  5: 'Difficulty stackable',
+  6: 'Time/date specific',
+  7: 'Play with developer',
+  8: 'Completion',
+  9: 'Collectible',
+  10: 'Online',
+  11: 'Speedrun',
+  12: 'Viral',
+  13: 'Choice dependent',
+  14: 'Grind',
+  15: 'Third-party server',
+  17: 'Steamworks game server',
+  18: 'Startup',
+  19: 'In-app purchase',
+  20: 'Luck based',
+  21: 'Idle',
+  22: 'No hit',
+  23: 'Stackable',
+  24: 'Session host',
+  25: 'Requires file modification',
 };
 export const TAG_MISSABLE = 1;
 
@@ -37,7 +56,11 @@ export const CHIPS_CSS = `
 
 // so a unicode ellipsis matches three dots, punctuation differences etc.
 // TODO: only works if steam is in english, steamhunters titles are english only
-export const normalizeTitle = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export const normalizeTitle = (s: string): string =>
+  s
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
 
 export interface ChipOptions {
   points: boolean;
@@ -69,7 +92,13 @@ export function chipsFor(a: ChipData, doc: Document, show: ChipOptions = ALL_CHI
 
 // finds titles by text because the new achievements ui has no usable classes.
 // returns number of rows touched
-export function enrichTitles<T extends ChipData & { name: string; apiName: string }>(root: HTMLElement, list: T[], titleAttr: string, skip: string, show: ChipOptions = ALL_CHIPS): number {
+export function enrichTitles<T extends ChipData & { name: string; apiName: string }>(
+  root: HTMLElement,
+  list: T[],
+  titleAttr: string,
+  skip: string,
+  show: ChipOptions = ALL_CHIPS,
+): number {
   const doc = root.ownerDocument;
   const byName = new Map(list.map((a) => [normalizeTitle(a.name), a]));
   let added = 0;

@@ -11,7 +11,11 @@ export function injectStyles(doc: Document, id: string, css: string) {
 
 export function observeThrottled(doc: Document, callback: () => void, delayMs: number) {
   const run = () => {
-    try { callback(); } catch (e) { log(e); }
+    try {
+      callback();
+    } catch (e) {
+      log(e);
+    }
   };
   const scheduled = throttle(run, delayMs);
   const observer = new MutationObserver(scheduled);

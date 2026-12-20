@@ -1,6 +1,16 @@
-import { AppFilter, AppOverview, Collection, FilterClass, FilterGroup, StoredFilterSpec, getCollectionStore, getUIStore, isRatable } from '../../lib/steam';
-import { apps } from '../../stores/steamhunters';
+import {
+  AppFilter,
+  AppOverview,
+  Collection,
+  FilterClass,
+  FilterGroup,
+  getCollectionStore,
+  getUIStore,
+  isRatable,
+  StoredFilterSpec,
+} from '../../lib/steam';
 import { getSettings } from '../../stores/settings';
+import { apps } from '../../stores/steamhunters';
 import { log } from '../../utils';
 import { throttle } from '../../utils/throttle';
 
@@ -95,7 +105,8 @@ let active = false;
 
 function prototypeChain(instance: object): object[] {
   const chain: object[] = [];
-  for (let proto = Object.getPrototypeOf(instance); proto && proto !== Object.prototype; proto = Object.getPrototypeOf(proto)) chain.push(proto);
+  for (let proto = Object.getPrototypeOf(instance); proto && proto !== Object.prototype; proto = Object.getPrototypeOf(proto))
+    chain.push(proto);
   return chain;
 }
 
